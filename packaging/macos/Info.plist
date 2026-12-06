@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>CSV and Excel Toolbox</string>
+  <key>CFBundleDisplayName</key>
+  <string>CSV and Excel Toolbox</string>
+  <key>CFBundleIdentifier</key>
+  <string>io.github.jsp-it.csv-excel-toolbox</string>
+  <key>CFBundleExecutable</key>
+  <string>CsvExcelToolbox</string>
+  <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>VERSION</string>
+  <key>CFBundleShortVersionString</key>
+  <string>VERSION</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>14.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>CSV and Excel files</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>csv</string>
+        <string>tsv</string>
+        <string>xlsx</string>
+        <string>xlsm</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>
