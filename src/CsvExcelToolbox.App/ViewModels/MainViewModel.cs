@@ -32,6 +32,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IDialogService _dialogs;
     private readonly PresetStore _presets;
     private readonly CultureInfo _dataCulture;
+    private readonly Lock _refreshLock = new();
     private CancellationTokenSource? _refresh;
     private CancellationTokenSource? _export;
     private ITableSource? _table;
@@ -304,10 +305,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private CancellationToken RenewRefreshToken()
     {
-        // The previous token is cancelled but not disposed: a refresh that is still running may hold it.
-        _refresh?.Cancel();
-        _refresh = new CancellationTokenSource();
-        return _refresh.Token;
+        lock (_refreshLock)
+        {
+            // The previous token is cancelled but not disposed: a refresh that is still running may hold it.
+            _refresh?.Cancel();
+            _refresh = new CancellationTokenSource();
+            return _refresh.Token;
+        }
+    }
+
+    /// <summary>
+    /// Shows the result of a refresh only if no newer refresh has started. Without a UI thread (in tests) refreshes
+    /// finish on different threads, so checking the token and showing the result must not be interrupted.
+    /// </summary>
+    private void ShowIfCurrent(Action show, CancellationToken cancellationToken)
+    {
+        lock (_refreshLock)
+        {
+            if (_refresh is null || _refresh.Token != cancellationToken)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+            show();
+        }
     }
 
     public void Dispose()
@@ -391,27 +411,34 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 var p = Pipeline.Build(table, definitions, context);
                 return (p, p.Preview(PreviewRows, cancellationToken));
             }, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            SetAvailableColumns(steps, pipeline.Outcomes, table.Columns);
-            ResultColumns = preview.Columns;
-            ResultRows = preview.Rows;
-            ResultRowCount = preview.TotalRows;
-            CanExport = !pipeline.HasErrors;
-            UpdateTexts();
-            UpdateMessages(pipeline.Outcomes.SelectMany(o => o.Warnings.Select(w => Loc.Instance.Format("message.step", o.Index + 1, Loc.Instance.Format(w)))));
+            ShowIfCurrent(() =>
+            {
+                SetAvailableColumns(steps, pipeline.Outcomes, table.Columns);
+                ResultColumns = preview.Columns;
+                ResultRows = preview.Rows;
+                ResultRowCount = preview.TotalRows;
+                CanExport = !pipeline.HasErrors;
+                UpdateTexts();
+                UpdateMessages(pipeline.Outcomes.SelectMany(o => o.Warnings.Select(w => Loc.Instance.Format("message.step", o.Index + 1, Loc.Instance.Format(w)))));
+            }, cancellationToken);
         }
         catch (ToolboxException e)
         {
-            ResultColumns = [];
-            ResultRows = [];
-            CanExport = false;
-            Status = Loc.Instance.Format(e.UserMessage);
+            ShowIfCurrent(() =>
+            {
+                ResultColumns = [];
+                ResultRows = [];
+                CanExport = false;
+                Status = Loc.Instance.Format(e.UserMessage);
+            }, cancellationToken);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            CanExport = false;
-            Status = Loc.Instance.Format("error.fileRead", e.Message);
+            ShowIfCurrent(() =>
+            {
+                CanExport = false;
+                Status = Loc.Instance.Format("error.fileRead", e.Message);
+            }, cancellationToken);
         }
         finally
         {
