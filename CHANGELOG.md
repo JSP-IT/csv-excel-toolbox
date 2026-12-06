@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- Desktop application for Windows, macOS and Linux (.NET 10, Avalonia 12) with a Finnish and English interface and
+  light, dark and system themes.
+- Opening CSV, TSV and text files with automatic delimiter and encoding detection, and Excel workbooks (`.xlsx`,
+  `.xlsm`) sheet by sheet, from a dialog, by drag and drop or from the command line.
+- Merging several files by column name, optionally with a column naming the source file.
+- Steps: trim spaces, find and replace (also with regular expressions), remove empty rows and columns, remove
+  duplicates, rename, reorder and remove columns, filter rows and sort (on disk for large data).
+- Live preview of the result and the original.
+- Export as CSV (delimiter, encoding, line endings, formula injection protection) or XLSX, as one file or split by
+  row count or by the values of a column. Replacing existing files and opened files is confirmed.
+- Presets: save, apply, delete, import and export the steps as validated JSON files.
+- Sample files and a sample preset.
+- Self-contained packages for Windows x64, Linux x64 and macOS (Intel and Apple Silicon) with SHA-256 checksums.
+
+[Unreleased]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.1.0
