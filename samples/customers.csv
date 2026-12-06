@@ -1,0 +1,14 @@
+﻿Asiakasnumero;Nimi;Kaupunki;Sähköposti;Ostot €;Liittynyt
+1001; Anna Virtanen ;Oulu;anna.virtanen@example.com;1 250,50;2023-02-14
+1002;Pekka Korhonen;Helsinki;pekka.korhonen@example.com;80,00;2024-11-03
+1003;anna  virtanen;oulu;ANNA.VIRTANEN@example.com;1 250,50;2023-02-14
+;;;;;
+1004;Mari Nieminen;Turku;mari.nieminen@example.com;300,00;2022-06-30
+1005;Jussi Mäkelä;Tampere;jussi.makela@example.com;42,90;2025-01-09
+1006;Liisa Hämäläinen;Jyväskylä;liisa.hamalainen@example.com;2 015,00;2021-09-21
+1007;Ville Laine;Helsinki;ville.laine@example.com;0,00;2026-03-02
+1008;Sanna Heikkinen;Oulu;sanna.heikkinen@example.com;515,75;2024-05-17
+1009;"=HYPERLINK(""http://example.invalid"",""Click"")";Espoo;not-an-email;10,00;2025-12-24
+1010;Tuomas Koskinen;Vantaa;tuomas.koskinen@example.com;129,99;2023-08-08
+1011;Emma Järvinen ;Tampere;emma.jarvinen@example.com;760,40;2022-12-01
+1012;Oskari Lehtonen;Turku;oskari.lehtonen@example.com;95,00;2026-01-15

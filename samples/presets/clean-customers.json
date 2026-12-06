@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Clean customer list",
+  "description": "Trims extra spaces, removes empty rows and customers whose e-mail address appears twice, and puts the biggest buyers first. Made for samples/customers.csv.",
+  "steps": [
+    {
+      "type": "trim",
+      "columns": [],
+      "collapseSpaces": true
+    },
+    {
+      "type": "removeEmptyRows"
+    },
+    {
+      "type": "removeDuplicates",
+      "columns": ["Sähköposti"],
+      "ignoreCase": true,
+      "ignoreSurroundingSpaces": true
+    },
+    {
+      "type": "sort",
+      "keys": [
+        { "column": "Ostot €", "descending": true, "mode": "number" }
+      ]
+    }
+  ]
+}
