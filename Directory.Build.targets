@@ -1,0 +1,7 @@
+<Project>
+  <!--
+    Avalonia's build package sends anonymous build statistics to its makers. This project does not: the target that
+    sends them is replaced with an empty one (setting AVALONIA_TELEMETRY_OPTOUT=1 also works).
+  -->
+  <Target Name="AvaloniaStats" />
+</Project>

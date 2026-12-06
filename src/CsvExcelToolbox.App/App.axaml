@@ -1,0 +1,10 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="CsvExcelToolbox.App.App"
+             Name="CSV and Excel Toolbox"
+             RequestedThemeVariant="Default">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://CsvExcelToolbox/Styles/AppStyles.axaml" />
+  </Application.Styles>
+</Application>
