@@ -1,0 +1,121 @@
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using CsvExcelToolbox.App.ViewModels;
+using CsvExcelToolbox.App.Views;
+using CsvExcelToolbox.Core.Export;
+using CsvExcelToolbox.Core.Transforms;
+
+namespace CsvExcelToolbox.App.Tests;
+
+/// <summary>
+/// Renders the screenshots of the documentation from the sample files. Runs only when the environment variable
+/// CSV_TOOLBOX_SCREENSHOTS names the output folder: <c>CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test ...</c>.
+/// </summary>
+public sealed class Screenshots
+{
+    private static string? Output => Environment.GetEnvironmentVariable("CSV_TOOLBOX_SCREENSHOTS");
+
+    private static string Samples
+    {
+        get
+        {
+            var folder = new DirectoryInfo(AppContext.BaseDirectory);
+            while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "samples")))
+            {
+                folder = folder.Parent;
+            }
+            return Path.Combine(folder!.FullName, "samples");
+        }
+    }
+
+    private static async Task<(MainWindow Window, MainViewModel ViewModel)> Open(string language, string theme, params string[] files)
+    {
+        var app = (App)Application.Current!;
+        var window = app.CreateMainWindow(out var vm);
+        vm.RefreshDelay = TimeSpan.Zero;
+        vm.Language = Choices.Find(Choices.Languages, language);
+        vm.Theme = Choices.Find(Choices.Themes, theme);
+        window.Show();
+        if (files.Length > 0)
+        {
+            await vm.AddFilesAsync(files.Select(f => Path.Combine(Samples, f)));
+        }
+        return (window, vm);
+    }
+
+    private static async Task Save(MainWindow window, MainViewModel vm, string name)
+    {
+        await vm.Refreshing;
+        await vm.RefreshNowAsync();
+        for (var i = 0; i < 5; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(30);
+        }
+        using var frame = window.CaptureRenderedFrame()!;
+        Directory.CreateDirectory(Output!);
+        frame.Save(Path.Combine(Output!, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        window.Close();
+    }
+
+    [Fact]
+    public Task Render() => HeadlessApp.Session.Dispatch(async () =>
+    {
+        Assert.SkipWhen(string.IsNullOrEmpty(Output), "Set CSV_TOOLBOX_SCREENSHOTS to render the screenshots.");
+
+        // 1. The start screen.
+        var (window, vm) = await Open("en", "light");
+        await Save(window, vm, "start.png");
+
+        // 2. Cleaning a customer list exported from Finnish Excel.
+        (window, vm) = await Open("en", "light", "customers.csv");
+        vm.AddStepCommand.Execute("trim");
+        ((TrimStepViewModel)vm.Steps[0]).CollapseSpaces = true;
+        vm.AddStepCommand.Execute("removeEmptyRows");
+        vm.AddStepCommand.Execute("removeDuplicates");
+        await vm.RefreshNowAsync();
+        var duplicates = (RemoveDuplicatesStepViewModel)vm.Steps[2];
+        duplicates.IgnoreCase = true;
+        duplicates.Columns.Items.Single(c => c.Name == "Sähköposti").IsChecked = true;
+        vm.AddStepCommand.Execute("sort");
+        await vm.RefreshNowAsync();
+        var sort = (SortStepViewModel)vm.Steps[3];
+        sort.Keys[0].Column = "Ostot €";
+        sort.Keys[0].Descending = true;
+        sort.Keys[0].Mode = Choices.Find(Choices.SortModes, SortMode.Number);
+        vm.SelectedStep = duplicates;
+        await Save(window, vm, "clean-customers.png");
+
+        // 3. Merging two years of sales in Finnish, split into workbooks by region.
+        (window, vm) = await Open("fi", "light", "sales-2025.csv", "sales-2026.csv");
+        vm.AddSourceColumn = true;
+        vm.SourceColumnName = "Tiedosto";
+        vm.AddStepCommand.Execute("sort");
+        await vm.RefreshNowAsync();
+        ((SortStepViewModel)vm.Steps[0]).Keys[0].Column = "Date";
+        vm.Format = Choices.Find(Choices.Formats, OutputFormat.Xlsx);
+        vm.SplitMode = Choices.Find(Choices.SplitModes, SplitMode.ColumnValue);
+        vm.SplitColumn = "Region";
+        await Save(window, vm, "merge-split-fi.png");
+
+        // 4. A workbook with formulas, filtered, in the dark theme.
+        (window, vm) = await Open("en", "dark", "products.xlsx");
+        vm.AddStepCommand.Execute("filter");
+        await vm.RefreshNowAsync();
+        var filter = (FilterStepViewModel)vm.Steps[0];
+        filter.Column = "In stock";
+        filter.Operator = Choices.Find(Choices.Operators, FilterOperator.GreaterThan);
+        filter.Value = "0";
+        vm.AddStepCommand.Execute("columns");
+        await vm.RefreshNowAsync();
+        var columns = (ColumnsStepViewModel)vm.Steps[1];
+        columns.Items.Single(i => i.Source == "Stock value").Include = false;
+        columns.Items.Single(i => i.Source == "In stock").Name = "Stock";
+        vm.SelectedStep = filter;
+        await Save(window, vm, "workbook-dark.png");
+
+        vm.Theme = Choices.Find(Choices.Themes, "system");
+        return true;
+    }, TestContext.Current.CancellationToken);
+}
