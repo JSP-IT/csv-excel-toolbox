@@ -1,0 +1,436 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CsvExcelToolbox.App.Localization"
+        xmlns:vm="using:CsvExcelToolbox.App.ViewModels"
+        xmlns:v="using:CsvExcelToolbox.App.Views"
+        xmlns:p="using:CsvExcelToolbox.Core.Presets"
+        x:Class="CsvExcelToolbox.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        x:Name="Root"
+        Title="{l:T app.title}"
+        Icon="/Assets/app.ico"
+        Width="1360" Height="860" MinWidth="1040" MinHeight="640"
+        Background="{DynamicResource WindowBackground}"
+        DragDrop.AllowDrop="True">
+
+  <Window.DataTemplates>
+    <!-- Choosing columns for a step. -->
+    <DataTemplate DataType="vm:ColumnPicker">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="label" Text="{l:T field.columns}" />
+        <Border Classes="card" Padding="6" MaxHeight="180">
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:ColumnChoice">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <CheckBox IsChecked="{Binding IsChecked}" Content="{Binding Name}" MinHeight="28" />
+                    <TextBlock Classes="warning" VerticalAlignment="Center" IsVisible="{Binding IsMissing}" Text="{l:T field.missing}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:SimpleStepViewModel">
+      <TextBlock Classes="muted" Text="{l:T steps.noSettings}" />
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:TrimStepViewModel">
+      <StackPanel Spacing="10">
+        <CheckBox IsChecked="{Binding CollapseSpaces}">
+          <TextBlock Text="{l:T field.collapseSpaces}" TextWrapping="Wrap" />
+        </CheckBox>
+        <ContentControl Content="{Binding Columns}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:FindReplaceStepViewModel">
+      <StackPanel Spacing="10">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T field.find}" />
+          <TextBox x:Name="FindBox" Text="{Binding Find}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T field.replace}" />
+          <TextBox Text="{Binding Replace}" />
+        </StackPanel>
+        <WrapPanel>
+          <CheckBox IsChecked="{Binding MatchCase}" Content="{l:T field.matchCase}" Margin="0,0,12,0" />
+          <CheckBox IsChecked="{Binding WholeCell}" Content="{l:T field.wholeCell}" Margin="0,0,12,0" />
+          <CheckBox IsChecked="{Binding UseRegex}">
+            <TextBlock Text="{l:T field.useRegex}" TextWrapping="Wrap" />
+          </CheckBox>
+        </WrapPanel>
+        <ContentControl Content="{Binding Columns}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:RemoveDuplicatesStepViewModel">
+      <StackPanel Spacing="6">
+        <CheckBox IsChecked="{Binding IgnoreCase}" Content="{l:T field.ignoreCase}" />
+        <CheckBox IsChecked="{Binding IgnoreSurroundingSpaces}" Content="{l:T field.ignoreSpaces}" />
+        <ContentControl Content="{Binding Columns}" Margin="0,4,0,0" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ColumnsStepViewModel">
+      <StackPanel Spacing="8">
+        <CheckBox IsChecked="{Binding KeepOtherColumns}">
+          <TextBlock Text="{l:T field.keepOther}" TextWrapping="Wrap" />
+        </CheckBox>
+        <ItemsControl x:Name="ColumnItems" ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:ColumnItemViewModel">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,0,0,4">
+                <CheckBox IsChecked="{Binding Include}" ToolTip.Tip="{l:T columns.keep}" MinWidth="0" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBox Text="{Binding Name}" PlaceholderText="{Binding Source}" Padding="6,3" MinHeight="28" />
+                  <TextBlock Classes="warning" IsVisible="{Binding IsMissing}" Text="{l:T field.missing}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="icon" Content="&#x2191;" ToolTip.Tip="{l:T steps.moveUp}"
+                        Command="{Binding $parent[ItemsControl].((vm:ColumnsStepViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}" />
+                <Button Grid.Column="3" Classes="icon" Content="&#x2193;" ToolTip.Tip="{l:T steps.moveDown}"
+                        Command="{Binding $parent[ItemsControl].((vm:ColumnsStepViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{l:T columns.reset}" Command="{Binding ResetCommand}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:FilterStepViewModel">
+      <StackPanel Spacing="10">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T field.column}" />
+          <ComboBox ItemsSource="{Binding AvailableColumns}" SelectedItem="{Binding Column}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T field.condition}" />
+          <ComboBox ItemsSource="{x:Static vm:Choices.Operators}" SelectedItem="{Binding Operator}"
+                    DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding NeedsValue}">
+          <TextBlock Classes="label" Text="{l:T field.value}" />
+          <TextBox Text="{Binding Value}" />
+        </StackPanel>
+        <CheckBox IsChecked="{Binding MatchCase}" Content="{l:T field.matchCase}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:SortStepViewModel">
+      <StackPanel Spacing="8">
+        <ItemsControl ItemsSource="{Binding Keys}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:SortKeyViewModel">
+              <Border Classes="card" Margin="0,0,0,6">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                  <ComboBox ItemsSource="{Binding $parent[ItemsControl].((vm:SortStepViewModel)DataContext).AvailableColumns}"
+                            SelectedItem="{Binding Column}" HorizontalAlignment="Stretch" />
+                  <Button Grid.Column="1" Classes="icon" Content="&#xD7;" ToolTip.Tip="{l:T sort.removeKey}" Margin="6,0,0,0"
+                          Command="{Binding $parent[ItemsControl].((vm:SortStepViewModel)DataContext).RemoveKeyCommand}" CommandParameter="{Binding}" />
+                  <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                    <ComboBox ItemsSource="{x:Static vm:Choices.SortModes}" SelectedItem="{Binding Mode}" DisplayMemberBinding="{ReflectionBinding Label}"
+                              ToolTip.Tip="{l:T field.sortAs}" MinWidth="130" />
+                    <CheckBox IsChecked="{Binding Descending}" Content="{l:T field.descending}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Content="{l:T sort.addKey}" Command="{Binding AddKeyCommand}" />
+      </StackPanel>
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Panel>
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- Toolbar -->
+      <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,0,0,1" Padding="16,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="10">
+            <Image Source="/Assets/logo-256.png" Width="30" Height="30" />
+            <TextBlock Classes="appTitle" Text="{l:T app.title}" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <ComboBox x:Name="LanguageBox" ItemsSource="{x:Static vm:Choices.Languages}" SelectedItem="{Binding Language}"
+                      DisplayMemberBinding="{ReflectionBinding Label}" ToolTip.Tip="{l:T toolbar.language}" MinWidth="110" />
+            <ComboBox ItemsSource="{x:Static vm:Choices.Themes}" SelectedItem="{Binding Theme}"
+                      DisplayMemberBinding="{ReflectionBinding Label}" ToolTip.Tip="{l:T toolbar.theme}" MinWidth="150" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="28,0,0,0">
+            <Button x:Name="OpenButton" Classes="accent" Command="{Binding OpenFilesCommand}" Content="{l:T toolbar.open}" />
+            <DropDownButton x:Name="PresetsButton" Content="{l:T toolbar.presets}">
+              <DropDownButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Spacing="8" Width="360">
+                    <Button Content="{l:T toolbar.savePreset}" Command="{Binding SavePresetCommand}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasSteps}" />
+                    <Button Content="{l:T toolbar.importPreset}" Command="{Binding ImportPresetCommand}" HorizontalAlignment="Stretch" />
+                    <Separator />
+                    <TextBlock Classes="muted" Text="{l:T toolbar.noPresets}" IsVisible="{Binding !HasPresets}" />
+                    <ItemsControl ItemsSource="{Binding Presets}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="p:Preset">
+                          <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,4">
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                            <Button Grid.Column="1" Classes="accent" Content="{l:T preset.applyItem}" Margin="6,0,0,0"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).ApplyPresetCommand}" CommandParameter="{Binding}" />
+                            <Button Grid.Column="2" Classes="icon" Content="&#x2193;" ToolTip.Tip="{l:T preset.exportItem}" Margin="4,0,0,0"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).ExportPresetCommand}" CommandParameter="{Binding}" />
+                            <Button Grid.Column="3" Classes="icon" Content="&#xD7;" ToolTip.Tip="{l:T preset.deleteItem}"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).DeletePresetCommand}" CommandParameter="{Binding}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="390,*,300" Margin="12">
+        <!-- Files and steps -->
+        <ScrollViewer Grid.Column="0" Margin="0,0,12,0">
+          <StackPanel Spacing="12">
+            <Border Classes="panel">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="{l:T files.title}" />
+                <TextBlock Classes="muted" Text="{l:T files.empty}" IsVisible="{Binding !HasSources}" />
+                <ItemsControl ItemsSource="{Binding Sources}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:SourceFileViewModel">
+                      <Border Classes="card" Margin="0,0,0,8">
+                        <StackPanel Spacing="8">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                              <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                              <TextBlock Classes="muted" Text="{Binding Info}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="icon" Content="&#xD7;" ToolTip.Tip="{l:T files.remove}" VerticalAlignment="Top"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).RemoveSourceCommand}" CommandParameter="{Binding}" />
+                          </Grid>
+                          <Border Classes="errorNotice" IsVisible="{Binding HasError}">
+                            <TextBlock Classes="error" Text="{Binding Error}" />
+                          </Border>
+                          <Grid ColumnDefinitions="*,8,*" IsVisible="{Binding IsCsv}">
+                            <StackPanel>
+                              <TextBlock Classes="label" Text="{l:T source.delimiter}" />
+                              <ComboBox ItemsSource="{x:Static vm:Choices.Delimiters}" SelectedItem="{Binding Delimiter}"
+                                        DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                              <TextBlock Classes="label" Text="{l:T source.encoding}" />
+                              <ComboBox ItemsSource="{x:Static vm:Choices.ReadEncodings}" SelectedItem="{Binding Encoding}"
+                                        DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                          </Grid>
+                          <StackPanel IsVisible="{Binding IsExcel}">
+                            <TextBlock Classes="label" Text="{l:T source.sheet}" />
+                            <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding Sheet}" HorizontalAlignment="Stretch" />
+                          </StackPanel>
+                          <CheckBox IsChecked="{Binding HasHeader}" Content="{l:T source.header}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Spacing="6" IsVisible="{Binding HasSources}">
+                  <TextBlock Classes="muted" Text="{l:T merge.hint}" />
+                  <CheckBox IsChecked="{Binding AddSourceColumn}" Content="{l:T merge.addColumn}" />
+                  <TextBox Text="{Binding SourceColumnName}" IsVisible="{Binding AddSourceColumn}" PlaceholderText="{l:T merge.columnName}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel">
+              <StackPanel Spacing="10">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="icon" Content="{l:T steps.clear}" Command="{Binding ClearStepsCommand}" IsVisible="{Binding HasSteps}" FontSize="12" />
+                  <TextBlock Classes="h2" Text="{l:T steps.title}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Classes="muted" Text="{l:T steps.empty}" IsVisible="{Binding !HasSteps}" />
+                <ListBox x:Name="StepList" Classes="steps" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}" Background="Transparent">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="vm:StepViewModel">
+                      <Border Classes="card" Background="Transparent">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <CheckBox IsChecked="{Binding Enabled}" ToolTip.Tip="{l:T steps.enabled}" MinWidth="0" VerticalAlignment="Top" />
+                          <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock FontWeight="SemiBold" TextWrapping="Wrap">
+                              <Run Text="{Binding Number}" /><Run Text=". " /><Run Text="{Binding Title}" />
+                            </TextBlock>
+                            <TextBlock Classes="muted" Text="{Binding Summary}" />
+                            <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding HasError}" />
+                            <TextBlock Classes="warning" Text="{Binding Warnings}" IsVisible="{Binding HasWarnings}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Classes="icon" Content="&#x2191;" ToolTip.Tip="{l:T steps.moveUp}"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).MoveStepUpCommand}" CommandParameter="{Binding}" />
+                            <Button Classes="icon" Content="&#x2193;" ToolTip.Tip="{l:T steps.moveDown}"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).MoveStepDownCommand}" CommandParameter="{Binding}" />
+                            <Button Classes="icon" Content="&#xD7;" ToolTip.Tip="{l:T steps.remove}"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).RemoveStepCommand}" CommandParameter="{Binding}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <DropDownButton x:Name="AddStepButton" Content="{l:T steps.add}" HorizontalAlignment="Stretch" IsEnabled="{Binding HasSources}">
+                  <DropDownButton.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <ItemsControl ItemsSource="{x:Static vm:Choices.StepKinds}" Width="300">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:Object">
+                            <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" Margin="0,0,0,2"
+                                    Content="{ReflectionBinding Label}" CommandParameter="{ReflectionBinding Value}"
+                                    Command="{Binding #Root.((vm:MainViewModel)DataContext).AddStepCommand}" Click="OnAddStepClicked" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Flyout>
+                  </DropDownButton.Flyout>
+                </DropDownButton>
+                <Border Classes="card" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="h2" Text="{Binding SelectedStep.Title, FallbackValue=''}" />
+                    <ContentControl x:Name="StepEditor" Content="{Binding SelectedStep}" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Preview -->
+        <Border Grid.Column="1" Classes="panel" Padding="0">
+          <Panel>
+            <TabControl x:Name="PreviewTabs" Padding="0" IsVisible="{Binding HasSources}">
+              <TabItem Header="{l:T tab.result}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="14,0,14,8" Text="{Binding ResultSummary}" />
+                  <TableView x:Name="ResultTable" ItemsSource="{Binding ResultRows}" v:TableColumns.Names="{Binding ResultColumns}" CanUserResizeColumns="True" />
+                </DockPanel>
+              </TabItem>
+              <TabItem Header="{l:T tab.original}">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="14,0,14,8" Text="{Binding OriginalSummary}" />
+                  <TableView x:Name="OriginalTable" ItemsSource="{Binding OriginalRows}" v:TableColumns.Names="{Binding OriginalColumns}" CanUserResizeColumns="True" />
+                </DockPanel>
+              </TabItem>
+            </TabControl>
+            <Border x:Name="DropHint" IsVisible="{Binding !HasSources}" Margin="24" CornerRadius="12" BorderThickness="2"
+                    BorderBrush="{DynamicResource BrandBrush}" Background="{DynamicResource DropBackground}">
+              <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="520">
+                <Image Source="/Assets/logo-256.png" Width="72" Height="72" />
+                <TextBlock Text="{l:T drop.title}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" FontSize="14" Text="{l:T drop.subtitle}" TextAlignment="Center" />
+                <TextBlock Classes="muted" Text="{l:T drop.formats}" HorizontalAlignment="Center" />
+                <Button Classes="accent" HorizontalAlignment="Center" Command="{Binding OpenFilesCommand}" Content="{l:T toolbar.open}" Margin="0,8,0,0" />
+              </StackPanel>
+            </Border>
+          </Panel>
+        </Border>
+
+        <!-- Export -->
+        <ScrollViewer Grid.Column="2" Margin="12,0,0,0">
+          <StackPanel Spacing="12">
+            <Border Classes="panel">
+              <StackPanel Spacing="10">
+                <TextBlock Classes="h2" Text="{l:T export.title}" />
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{l:T export.format}" />
+                  <ComboBox x:Name="FormatBox" ItemsSource="{x:Static vm:Choices.Formats}" SelectedItem="{Binding Format}"
+                            DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel Spacing="10" IsVisible="{Binding IsCsvFormat}">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{l:T export.delimiter}" />
+                    <ComboBox ItemsSource="{x:Static vm:Choices.Delimiters}" SelectedItem="{Binding CsvDelimiter}"
+                              DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{l:T export.encoding}" />
+                    <ComboBox ItemsSource="{x:Static vm:Choices.WriteEncodings}" SelectedItem="{Binding CsvEncoding}"
+                              DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{l:T export.lineEnding}" />
+                    <ComboBox ItemsSource="{x:Static vm:Choices.LineEndings}" SelectedItem="{Binding LineEnding}"
+                              DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                  </StackPanel>
+                  <CheckBox IsChecked="{Binding ProtectFormulas}" Content="{l:T export.protect}" />
+                  <TextBlock Classes="muted" Text="{l:T export.protectHint}" />
+                </StackPanel>
+                <StackPanel Spacing="10" IsVisible="{Binding !IsCsvFormat}">
+                  <StackPanel>
+                    <TextBlock Classes="label" Text="{l:T export.sheetName}" />
+                    <TextBox Text="{Binding SheetName}" MaxLength="31" />
+                  </StackPanel>
+                  <CheckBox IsChecked="{Binding NumbersAsNumbers}" Content="{l:T export.numbers}" />
+                  <TextBlock Classes="muted" Text="{l:T export.numbersHint}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Classes="label" Text="{l:T export.split}" />
+                  <ComboBox ItemsSource="{x:Static vm:Choices.SplitModes}" SelectedItem="{Binding SplitMode}"
+                            DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSplitByRows}">
+                  <TextBlock Classes="label" Text="{l:T export.rowsPerFile}" />
+                  <NumericUpDown Value="{Binding RowsPerFile}" Minimum="1" Maximum="1048575" Increment="1000" FormatString="N0" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSplitByColumn}">
+                  <TextBlock Classes="label" Text="{l:T export.splitColumn}" />
+                  <ComboBox ItemsSource="{Binding AvailableExportColumns}" SelectedItem="{Binding SplitColumn}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+                <Button x:Name="ExportButton" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="12,8"
+                        Command="{Binding ExportCommand}" Content="{l:T export.button}" Margin="0,6,0,0" />
+                <TextBlock Classes="error" Text="{l:T export.blocked}" IsVisible="{Binding ExportBlocked}" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel" IsVisible="{Binding HasMessages}">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="h2" Text="{l:T messages.title}" />
+                <ItemsControl ItemsSource="{Binding Messages}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="x:String">
+                      <Border Classes="notice" Margin="0,0,0,6">
+                        <TextBlock Classes="warning" Text="{Binding}" />
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- Status bar -->
+      <Border Grid.Row="2" Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="0,1,0,0" Padding="16,6" MinHeight="36">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsBusy}">
+            <TextBlock Text="{Binding BusyText}" VerticalAlignment="Center" Classes="muted" />
+            <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" />
+            <Button Content="{l:T busy.cancel}" Command="{Binding CancelCommand}" Padding="10,2" />
+          </StackPanel>
+          <TextBlock x:Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- Shown while files are dragged over the window. -->
+    <Border x:Name="DropOverlay" IsVisible="False" IsHitTestVisible="False" Background="#CC0F5C3C">
+      <TextBlock Text="{l:T drop.release}" Foreground="White" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Border>
+  </Panel>
+</Window>
