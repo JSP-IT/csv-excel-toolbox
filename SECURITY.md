@@ -46,5 +46,5 @@ file.
 
 ## Known limitations
 
-- The packages are not signed with a code-signing certificate in v0.1.0 (the macOS bundle has an ad hoc signature).
+- The packages are not signed with a code-signing certificate in v0.1.1 (the macOS bundle has an ad hoc signature).
 - Sorting large data writes temporary files to the system temporary folder; they are deleted afterwards.
