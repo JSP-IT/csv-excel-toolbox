@@ -5,6 +5,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Security
+
+- The packages include the .NET 10.0.16 runtime, which fixes two denial of service vulnerabilities in .NET 10.0.15
+  and earlier ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg),
+  CVE-2026-128145): a crafted JSON file, such as an imported preset, could make the application hang or use
+  excessive memory. The build pins the .NET SDK to 10.0.405 or later in `global.json`.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added
@@ -23,5 +32,6 @@ All notable changes to this project are documented here. The format follows
 - Sample files and a sample preset.
 - Self-contained packages for Windows x64, Linux x64 and macOS (Intel and Apple Silicon) with SHA-256 checksums.
 
-[Unreleased]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.1.0
