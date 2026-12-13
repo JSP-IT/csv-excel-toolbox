@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+### Changed
+
+- System.IO.Hashing 11.0.1 (was 11.0.0), used to find duplicate rows. No visible changes.
+
 ## [0.1.1] - 2026-12-11
 
 ### Security
@@ -32,6 +38,7 @@ All notable changes to this project are documented here. The format follows
 - Sample files and a sample preset.
 - Self-contained packages for Windows x64, Linux x64 and macOS (Intel and Apple Silicon) with SHA-256 checksums.
 
-[Unreleased]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/JSP-IT/csv-excel-toolbox/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JSP-IT/csv-excel-toolbox/releases/tag/v0.1.0
