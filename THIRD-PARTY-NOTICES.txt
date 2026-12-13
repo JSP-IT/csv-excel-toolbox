@@ -93,7 +93,7 @@ NuGet packages:
   SkiaSharp.NativeAssets.Win32 3.119.4
     Licence: MIT
     © Microsoft Corporation. All rights reserved.
-  System.IO.Hashing 11.0.0
+  System.IO.Hashing 11.0.1
     Licence: MIT
     © Microsoft Corporation. All rights reserved.
   System.IO.Packaging 10.0.2
