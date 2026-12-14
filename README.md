@@ -167,7 +167,7 @@ Requirements: the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 dotnet run --project src/CsvExcelToolbox.App                 # start the app
 dotnet test --solution CsvExcelToolbox.slnx                  # unit, file-format and UI tests (headless)
 dotnet run scripts/check-licenses.cs                         # licence check of all NuGet packages
-CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test --project tests/CsvExcelToolbox.App.Tests   # README screenshots
+CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test --project tests/CsvExcelToolbox.App.Tests   # README screenshots, Finnish versions in docs/screenshots/fi
 scripts/package.sh win-x64 dist                              # self-contained package (win-x64, linux-x64, osx-x64, osx-arm64)
 ```
 

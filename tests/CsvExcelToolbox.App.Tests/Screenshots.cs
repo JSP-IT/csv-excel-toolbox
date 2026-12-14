@@ -11,6 +11,8 @@ namespace CsvExcelToolbox.App.Tests;
 /// <summary>
 /// Renders the screenshots of the documentation from the sample files. Runs only when the environment variable
 /// CSV_TOOLBOX_SCREENSHOTS names the output folder: <c>CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test ...</c>.
+/// The English screenshots also get Finnish versions with the same files and steps in the subfolder <c>fi</c>
+/// under the same file names.
 /// </summary>
 public sealed class Screenshots
 {
@@ -44,7 +46,7 @@ public sealed class Screenshots
         return (window, vm);
     }
 
-    private static async Task Save(MainWindow window, MainViewModel vm, string name)
+    private static async Task Save(MainWindow window, MainViewModel vm, string name, string folder = "")
     {
         await vm.Refreshing;
         await vm.RefreshNowAsync();
@@ -54,8 +56,9 @@ public sealed class Screenshots
             await Task.Delay(30);
         }
         using var frame = window.CaptureRenderedFrame()!;
-        Directory.CreateDirectory(Output!);
-        frame.Save(Path.Combine(Output!, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        var output = Path.Combine(Output!, folder);
+        Directory.CreateDirectory(output);
+        frame.Save(Path.Combine(output, name), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         window.Close();
     }
 
@@ -68,8 +71,36 @@ public sealed class Screenshots
         var (window, vm) = await Open("en", "light");
         await Save(window, vm, "start.png");
 
-        // 2. Cleaning a customer list exported from Finnish Excel.
-        (window, vm) = await Open("en", "light", "customers.csv");
+        await CleanCustomers("en", "");
+
+        // 3. Merging two years of sales in Finnish, split into workbooks by region.
+        (window, vm) = await Open("fi", "light", "sales-2025.csv", "sales-2026.csv");
+        vm.AddSourceColumn = true;
+        vm.SourceColumnName = "Tiedosto";
+        vm.AddStepCommand.Execute("sort");
+        await vm.RefreshNowAsync();
+        ((SortStepViewModel)vm.Steps[0]).Keys[0].Column = "Date";
+        vm.Format = Choices.Find(Choices.Formats, OutputFormat.Xlsx);
+        vm.SplitMode = Choices.Find(Choices.SplitModes, SplitMode.ColumnValue);
+        vm.SplitColumn = "Region";
+        await Save(window, vm, "merge-split-fi.png");
+
+        await WorkbookDark("en", "");
+
+        // The Finnish versions of the English screenshots, with the same files and steps.
+        (window, vm) = await Open("fi", "light");
+        await Save(window, vm, "start.png", "fi");
+        await CleanCustomers("fi", "fi");
+        vm = await WorkbookDark("fi", "fi");
+
+        vm.Theme = Choices.Find(Choices.Themes, "system");
+        return true;
+    }, TestContext.Current.CancellationToken);
+
+    /// <summary>2. Cleaning a customer list exported from Finnish Excel.</summary>
+    private static async Task CleanCustomers(string language, string folder)
+    {
+        var (window, vm) = await Open(language, "light", "customers.csv");
         vm.AddStepCommand.Execute("trim");
         ((TrimStepViewModel)vm.Steps[0]).CollapseSpaces = true;
         vm.AddStepCommand.Execute("removeEmptyRows");
@@ -85,22 +116,13 @@ public sealed class Screenshots
         sort.Keys[0].Descending = true;
         sort.Keys[0].Mode = Choices.Find(Choices.SortModes, SortMode.Number);
         vm.SelectedStep = duplicates;
-        await Save(window, vm, "clean-customers.png");
+        await Save(window, vm, "clean-customers.png", folder);
+    }
 
-        // 3. Merging two years of sales in Finnish, split into workbooks by region.
-        (window, vm) = await Open("fi", "light", "sales-2025.csv", "sales-2026.csv");
-        vm.AddSourceColumn = true;
-        vm.SourceColumnName = "Tiedosto";
-        vm.AddStepCommand.Execute("sort");
-        await vm.RefreshNowAsync();
-        ((SortStepViewModel)vm.Steps[0]).Keys[0].Column = "Date";
-        vm.Format = Choices.Find(Choices.Formats, OutputFormat.Xlsx);
-        vm.SplitMode = Choices.Find(Choices.SplitModes, SplitMode.ColumnValue);
-        vm.SplitColumn = "Region";
-        await Save(window, vm, "merge-split-fi.png");
-
-        // 4. A workbook with formulas, filtered, in the dark theme.
-        (window, vm) = await Open("en", "dark", "products.xlsx");
+    /// <summary>4. A workbook with formulas, filtered, in the dark theme. Returns the view model of the closed window.</summary>
+    private static async Task<MainViewModel> WorkbookDark(string language, string folder)
+    {
+        var (window, vm) = await Open(language, "dark", "products.xlsx");
         vm.AddStepCommand.Execute("filter");
         await vm.RefreshNowAsync();
         var filter = (FilterStepViewModel)vm.Steps[0];
@@ -111,11 +133,10 @@ public sealed class Screenshots
         await vm.RefreshNowAsync();
         var columns = (ColumnsStepViewModel)vm.Steps[1];
         columns.Items.Single(i => i.Source == "Stock value").Include = false;
-        columns.Items.Single(i => i.Source == "In stock").Name = "Stock";
+        // The new column name is typed in the screenshot, so it follows the language.
+        columns.Items.Single(i => i.Source == "In stock").Name = language == "fi" ? "Saldo" : "Stock";
         vm.SelectedStep = filter;
-        await Save(window, vm, "workbook-dark.png");
-
-        vm.Theme = Choices.Find(Choices.Themes, "system");
-        return true;
-    }, TestContext.Current.CancellationToken);
+        await Save(window, vm, "workbook-dark.png", folder);
+        return vm;
+    }
 }
