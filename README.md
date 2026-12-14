@@ -68,6 +68,9 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
 - **Finnish and English** interface; **light, dark and system** themes.
 - **Sample files** in [samples/](samples): a messy customer list, two years of sales with different column orders,
   a workbook with formulas and dates, and a [preset](samples/presets/clean-customers.json) for the customer list.
+  The sales files and the workbook also have Finnish twins with the same rows, codes and prices
+  ([sales-2025-fi.csv](samples/sales-2025-fi.csv), [sales-2026-fi.csv](samples/sales-2026-fi.csv),
+  [products-fi.xlsx](samples/products-fi.xlsx)).
 
 ## Screenshots
 

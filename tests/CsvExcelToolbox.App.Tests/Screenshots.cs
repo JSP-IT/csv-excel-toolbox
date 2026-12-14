@@ -11,8 +11,8 @@ namespace CsvExcelToolbox.App.Tests;
 /// <summary>
 /// Renders the screenshots of the documentation from the sample files. Runs only when the environment variable
 /// CSV_TOOLBOX_SCREENSHOTS names the output folder: <c>CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test ...</c>.
-/// The English screenshots also get Finnish versions with the same files and steps in the subfolder <c>fi</c>
-/// under the same file names.
+/// The English screenshots also get Finnish versions with the same steps and the Finnish twins of the sample files
+/// (products-fi.xlsx) in the subfolder <c>fi</c> under the same file names.
 /// </summary>
 public sealed class Screenshots
 {
@@ -73,21 +73,21 @@ public sealed class Screenshots
 
         await CleanCustomers("en", "");
 
-        // 3. Merging two years of sales in Finnish, split into workbooks by region.
-        (window, vm) = await Open("fi", "light", "sales-2025.csv", "sales-2026.csv");
+        // 3. Merging two years of sales in Finnish (the Finnish twins of the sales samples), split into workbooks by region.
+        (window, vm) = await Open("fi", "light", "sales-2025-fi.csv", "sales-2026-fi.csv");
         vm.AddSourceColumn = true;
         vm.SourceColumnName = "Tiedosto";
         vm.AddStepCommand.Execute("sort");
         await vm.RefreshNowAsync();
-        ((SortStepViewModel)vm.Steps[0]).Keys[0].Column = "Date";
+        ((SortStepViewModel)vm.Steps[0]).Keys[0].Column = "Päivämäärä";
         vm.Format = Choices.Find(Choices.Formats, OutputFormat.Xlsx);
         vm.SplitMode = Choices.Find(Choices.SplitModes, SplitMode.ColumnValue);
-        vm.SplitColumn = "Region";
+        vm.SplitColumn = "Alue";
         await Save(window, vm, "merge-split-fi.png");
 
         await WorkbookDark("en", "");
 
-        // The Finnish versions of the English screenshots, with the same files and steps.
+        // The Finnish versions of the English screenshots, with the same steps and the Finnish twins of the files.
         (window, vm) = await Open("fi", "light");
         await Save(window, vm, "start.png", "fi");
         await CleanCustomers("fi", "fi");
@@ -119,22 +119,26 @@ public sealed class Screenshots
         await Save(window, vm, "clean-customers.png", folder);
     }
 
-    /// <summary>4. A workbook with formulas, filtered, in the dark theme. Returns the view model of the closed window.</summary>
+    /// <summary>
+    /// 4. A workbook with formulas, filtered, in the dark theme: products.xlsx, or its Finnish twin products-fi.xlsx.
+    /// Returns the view model of the closed window.
+    /// </summary>
     private static async Task<MainViewModel> WorkbookDark(string language, string folder)
     {
-        var (window, vm) = await Open(language, "dark", "products.xlsx");
+        var fi = language == "fi";
+        var inStock = fi ? "Varastossa" : "In stock";
+        var (window, vm) = await Open(language, "dark", fi ? "products-fi.xlsx" : "products.xlsx");
         vm.AddStepCommand.Execute("filter");
         await vm.RefreshNowAsync();
         var filter = (FilterStepViewModel)vm.Steps[0];
-        filter.Column = "In stock";
+        filter.Column = inStock;
         filter.Operator = Choices.Find(Choices.Operators, FilterOperator.GreaterThan);
         filter.Value = "0";
         vm.AddStepCommand.Execute("columns");
         await vm.RefreshNowAsync();
         var columns = (ColumnsStepViewModel)vm.Steps[1];
-        columns.Items.Single(i => i.Source == "Stock value").Include = false;
-        // The new column name is typed in the screenshot, so it follows the language.
-        columns.Items.Single(i => i.Source == "In stock").Name = language == "fi" ? "Saldo" : "Stock";
+        columns.Items.Single(i => i.Source == (fi ? "Varaston arvo" : "Stock value")).Include = false;
+        columns.Items.Single(i => i.Source == inStock).Name = fi ? "Saldo" : "Stock";
         vm.SelectedStep = filter;
         await Save(window, vm, "workbook-dark.png", folder);
         return vm;
