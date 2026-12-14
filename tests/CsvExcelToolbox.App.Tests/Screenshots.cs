@@ -75,6 +75,9 @@ public sealed class Screenshots
 
         // 3. Merging two years of sales in Finnish (the Finnish twins of the sales samples), split into workbooks by region.
         (window, vm) = await Open("fi", "light", "sales-2025-fi.csv", "sales-2026-fi.csv");
+        // The table scrolls sideways and down: 23 px more height makes the last visible row whole, so the horizontal
+        // scroll bar, drawn over the rows, does not cover a half row.
+        window.Height = 883;
         vm.AddSourceColumn = true;
         vm.SourceColumnName = "Tiedosto";
         vm.AddStepCommand.Execute("sort");
