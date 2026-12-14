@@ -6,6 +6,8 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#installation)
 
+> **Part of [JSP-IT Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install CSV and Excel Toolbox from the suite dashboard's download page, and it also works on its own, as described below.
+
 A desktop application for **cleaning, merging, converting and splitting CSV files and Excel workbooks** on Windows,
 macOS and Linux. Open one or more files, build a list of steps (trim spaces, find and replace, remove empty rows and
 duplicates, rename and reorder columns, filter, sort), see the result immediately, and export it as **CSV** or
