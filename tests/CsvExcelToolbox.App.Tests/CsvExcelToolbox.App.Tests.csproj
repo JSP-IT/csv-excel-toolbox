@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CsvExcelToolbox.App\CsvExcelToolbox.App.csproj" />
+    <ProjectReference Include="..\..\src\CsvExcelToolbox.Cli\CsvExcelToolbox.Cli.csproj" />
   </ItemGroup>
 
   <ItemGroup>

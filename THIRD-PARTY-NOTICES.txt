@@ -9,43 +9,43 @@ Inter typeface (The Inter Project Authors), embedded through Avalonia.Fonts.Inte
 
 NuGet packages:
 
-  Avalonia 12.2.1
+  Avalonia 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
   Avalonia.Angle.Windows.Natives 2.1.27548.20260419
     Licence: BSD-3-Clause
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Desktop 12.2.1
+  Avalonia.Desktop 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Fonts.Inter 12.2.1
+  Avalonia.Fonts.Inter 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.FreeDesktop 12.2.1
+  Avalonia.FreeDesktop 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.FreeDesktop.AtSpi 12.2.1
+  Avalonia.FreeDesktop.AtSpi 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.HarfBuzz 12.2.1
+  Avalonia.HarfBuzz 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Native 12.2.1
+  Avalonia.Native 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Remote.Protocol 12.2.1
+  Avalonia.Remote.Protocol 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Skia 12.2.1
+  Avalonia.Skia 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Themes.Fluent 12.2.1
+  Avalonia.Themes.Fluent 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.Win32 12.2.1
+  Avalonia.Win32 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
-  Avalonia.X11 12.2.1
+  Avalonia.X11 12.2.2
     Licence: MIT
     Copyright 2013-2026 © The AvaloniaUI Project
   CommunityToolkit.Mvvm 8.4.2

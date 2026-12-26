@@ -17,7 +17,7 @@ public sealed partial class SourceFileViewModel : ObservableObject
     public SourceFileViewModel(string path)
     {
         Path = System.IO.Path.GetFullPath(path);
-        IsExcel = IsExcelFile(path);
+        IsExcel = SourceFiles.IsExcel(path);
         Loc.Instance.LanguageChanged += (_, _) => UpdateInfo();
     }
 
@@ -61,12 +61,6 @@ public sealed partial class SourceFileViewModel : ObservableObject
 
     /// <summary>The detected encoding when reading with "auto".</summary>
     private string? _detectedEncoding;
-
-    public static bool IsExcelFile(string path) =>
-        System.IO.Path.GetExtension(path).ToLowerInvariant() is ".xlsx" or ".xlsm";
-
-    public static bool IsSupported(string path) =>
-        IsExcelFile(path) || System.IO.Path.GetExtension(path).ToLowerInvariant() is ".csv" or ".tsv" or ".txt";
 
     /// <summary>Reads the file with the current settings. The first time, the delimiter of a CSV file is detected.</summary>
     public async Task LoadAsync(bool detect, CancellationToken cancellationToken)

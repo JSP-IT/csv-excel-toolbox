@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/CsvExcelToolbox.App/CsvExcelToolbox.App.csproj" />
+    <Project Path="src/CsvExcelToolbox.Cli/CsvExcelToolbox.Cli.csproj" />
     <Project Path="src/CsvExcelToolbox.Core/CsvExcelToolbox.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">

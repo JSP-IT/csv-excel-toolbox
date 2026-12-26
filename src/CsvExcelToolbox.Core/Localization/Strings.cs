@@ -1,6 +1,6 @@
-namespace CsvExcelToolbox.App.Localization;
+namespace CsvExcelToolbox.Core.Localization;
 
-/// <summary>The texts of the user interface in English and Finnish. Both languages must have the same keys (a test checks this).</summary>
+/// <summary>The texts of the app and of the command-line tool in English and Finnish. Both languages must have the same keys (a test checks this).</summary>
 public static class Strings
 {
     public static IReadOnlyDictionary<string, string> English { get; } = new Dictionary<string, string>
@@ -238,6 +238,66 @@ public static class Strings
         ["rowsPerFileInvalid"] = "Rows per file must be at least 1.",
         ["tooManyFiles"] = "The export would create more than {0} files.",
         ["targetExists"] = "The file already exists: {0}",
+
+        ["cli.seeHelp"] = "See csv-toolbox --help.",
+        ["cli.unknownOption"] = "Unknown option: {0}",
+        ["cli.valueMissing"] = "The option {0} needs a value.",
+        ["cli.invalidValue"] = "The option {0} cannot be “{1}”. Use one of: {2}.",
+        ["cli.unknownCulture"] = "Unknown culture: {0}. Use for example fi-FI or en-US.",
+        ["cli.splitTwice"] = "Use only one of --split-rows and --split-column, once.",
+        ["cli.filesRequired"] = "Give at least one CSV or Excel file.",
+        ["cli.presetRequired"] = "Give the preset with --preset.",
+        ["cli.outputRequired"] = "Give the file to write with --output.",
+        ["cli.outputFormat"] = "The output must be a .csv or .xlsx file: {0}",
+        ["cli.presetMissing"] = "There is no such preset file, and no preset with this name in {0}.",
+        ["cli.fileMissing"] = "The file was not found.",
+        ["cli.fileUnsupported"] = "Not a CSV or Excel file (.csv, .tsv, .txt, .xlsx, .xlsm).",
+        ["cli.tooManySources"] = "At most {0} files can be combined.",
+        ["cli.sourceTarget"] = "This is one of the files being read, and it is never replaced. Choose another output.",
+        ["cli.targetExists"] = "The file already exists. Nothing was written. Use --overwrite to replace it.",
+        ["cli.help"] = """
+            Runs a preset of CSV and Excel Toolbox on files, without a window.
+
+            csv-toolbox --preset <file or name> --output <file> [options] <file>...
+
+            Several files are combined into one table by column name. A name may have * and ?.
+
+            Required:
+              -p, --preset <file or name>   Preset file (JSON), or the name of a preset saved in the app
+              -o, --output <file>           File to write: .csv or .xlsx
+
+            Reading:
+              --read-delimiter <delimiter>  comma, semicolon, tab or pipe (default: detected)
+              --read-encoding <encoding>    auto, utf-8, utf-16le, utf-16be, windows-1252, iso-8859-1
+                                            or iso-8859-15 (default: auto)
+              --no-header                   The first row has data, not column names
+              --sheet <name>                Sheet of the workbooks (default: the first one)
+              --source-column <name>        Adds a column with the name of the file
+              --culture <culture>           How numbers and dates are written in the data, for example
+                                            fi-FI (default: the settings of the computer)
+
+            Writing:
+              --overwrite                   Replaces existing files, never the files being read
+              --delimiter <delimiter>       comma, semicolon, tab or pipe (default: comma)
+              --encoding <encoding>         utf-8, utf-8-bom, utf-16le, windows-1252 or iso-8859-15
+                                            (default: utf-8-bom)
+              --line-ending <crlf or lf>    Line ending of CSV files (default: crlf)
+              --split-rows <number>         A new file after every <number> rows
+              --split-column <name>         One file for each value of the column
+
+            Other:
+              --lang <fi or en>             Language of the messages (default: the language of the system)
+              --version                     Shows the version
+              -h, --help                    Shows this help
+
+            Exit codes: 0 done, 1 a file, the preset or the data was refused and nothing was written,
+            2 wrong options.
+
+            Examples:
+              csv-toolbox --preset clean-customers.json --output clean.csv --culture fi-FI customers.csv
+              csv-toolbox --preset "Monthly report" --output report.xlsx --overwrite sales-*.csv
+              csv-toolbox --preset regions.json --output sales.xlsx --split-column Region sales.csv
+            """,
     };
 
     public static IReadOnlyDictionary<string, string> Finnish { get; } = new Dictionary<string, string>
@@ -475,5 +535,66 @@ public static class Strings
         ["rowsPerFileInvalid"] = "Rivejä tiedostossa on oltava vähintään 1.",
         ["tooManyFiles"] = "Vienti loisi yli {0} tiedostoa.",
         ["targetExists"] = "Tiedosto on jo olemassa: {0}",
+
+        ["cli.seeHelp"] = "Katso csv-toolbox --help --lang fi.",
+        ["cli.unknownOption"] = "Tuntematon valitsin: {0}",
+        ["cli.valueMissing"] = "Valitsin {0} tarvitsee arvon.",
+        ["cli.invalidValue"] = "Valitsimen {0} arvo ei voi olla ”{1}”. Käytä jotain näistä: {2}.",
+        ["cli.unknownCulture"] = "Tuntematon kulttuuri: {0}. Käytä esimerkiksi arvoa fi-FI tai en-US.",
+        ["cli.splitTwice"] = "Käytä vain toista valitsimista --split-rows ja --split-column, kerran.",
+        ["cli.filesRequired"] = "Anna ainakin yksi CSV- tai Excel-tiedosto.",
+        ["cli.presetRequired"] = "Anna esiasetus valitsimella --preset.",
+        ["cli.outputRequired"] = "Anna kirjoitettava tiedosto valitsimella --output.",
+        ["cli.outputFormat"] = "Tulostiedoston pitää olla .csv tai .xlsx: {0}",
+        ["cli.presetMissing"] = "Esiasetustiedostoa ei löydy, eikä kansiossa {0} ole tämän nimistä esiasetusta.",
+        ["cli.fileMissing"] = "Tiedostoa ei löydy.",
+        ["cli.fileUnsupported"] = "Ei ole CSV- tai Excel-tiedosto (.csv, .tsv, .txt, .xlsx, .xlsm).",
+        ["cli.tooManySources"] = "Enintään {0} tiedostoa voi yhdistää.",
+        ["cli.sourceTarget"] = "Tämä on yksi luettavista tiedostoista, eikä sitä koskaan korvata. Valitse toinen tulostiedosto.",
+        ["cli.targetExists"] = "Tiedosto on jo olemassa. Mitään ei kirjoitettu. Korvaa se valitsimella --overwrite.",
+        ["cli.help"] = """
+            Ajaa CSV- ja Excel-työkalujen esiasetuksen tiedostoille ilman ikkunaa.
+
+            csv-toolbox --preset <tiedosto tai nimi> --output <tiedosto> [valitsimet] <tiedosto>...
+
+            Useat tiedostot yhdistetään yhdeksi taulukoksi sarakkeiden nimien mukaan. Nimessä voi olla * ja ?.
+
+            Pakolliset:
+              -p, --preset <tiedosto tai nimi>  Esiasetustiedosto (JSON) tai sovellukseen tallennetun
+                                                esiasetuksen nimi
+              -o, --output <tiedosto>           Kirjoitettava tiedosto: .csv tai .xlsx
+
+            Lukeminen:
+              --read-delimiter <erotin>         comma, semicolon, tab tai pipe (oletus: tunnistetaan)
+              --read-encoding <merkistö>        auto, utf-8, utf-16le, utf-16be, windows-1252, iso-8859-1
+                                                tai iso-8859-15 (oletus: auto)
+              --no-header                       Ensimmäisellä rivillä on dataa eikä sarakkeiden nimiä
+              --sheet <nimi>                    Työkirjojen taulukko (oletus: ensimmäinen)
+              --source-column <nimi>            Lisää sarakkeen, jossa on tiedoston nimi
+              --culture <kulttuuri>             Miten luvut ja päivämäärät on kirjoitettu datassa,
+                                                esimerkiksi fi-FI (oletus: tietokoneen asetukset)
+
+            Kirjoittaminen:
+              --overwrite                       Korvaa olemassa olevat tiedostot, ei koskaan luettavia
+              --delimiter <erotin>              comma, semicolon, tab tai pipe (oletus: comma)
+              --encoding <merkistö>             utf-8, utf-8-bom, utf-16le, windows-1252 tai iso-8859-15
+                                                (oletus: utf-8-bom)
+              --line-ending <crlf tai lf>       CSV-tiedoston rivinvaihto (oletus: crlf)
+              --split-rows <määrä>              Uusi tiedosto aina <määrä> rivin jälkeen
+              --split-column <nimi>             Oma tiedosto jokaiselle sarakkeen arvolle
+
+            Muut:
+              --lang <fi tai en>                Viestien kieli (oletus: järjestelmän kieli)
+              --version                         Näyttää version
+              -h, --help                        Näyttää tämän ohjeen
+
+            Paluukoodit: 0 valmis, 1 tiedosto, esiasetus tai data ei kelvannut eikä mitään kirjoitettu,
+            2 väärät valitsimet.
+
+            Esimerkkejä:
+              csv-toolbox --preset clean-customers.json --output siistit.csv --culture fi-FI customers.csv
+              csv-toolbox --preset "Kuukausiraportti" --output raportti.xlsx --overwrite myynti-*.csv
+              csv-toolbox --preset alueet.json --output myynti.xlsx --split-column Alue myynti.csv
+            """,
     };
 }

@@ -1,12 +1,13 @@
 using System.Text.RegularExpressions;
 using CsvExcelToolbox.App.Localization;
 using CsvExcelToolbox.App.ViewModels;
+using CsvExcelToolbox.Core.Localization;
 
 namespace CsvExcelToolbox.App.Tests;
 
 public sealed partial class LocalizationTests
 {
-    private static string RepositoryRoot()
+    internal static string RepositoryRoot()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "CsvExcelToolbox.slnx")))
@@ -81,6 +82,20 @@ public sealed partial class LocalizationTests
 
     [GeneratedRegex(@"(?:L|Loc\.Instance)(?:\[|\.Format\()""([a-zA-Z.\-]+)""")]
     private static partial Regex CodeKey();
+
+    [Fact]
+    public void Every_text_of_the_command_line_tool_exists()
+    {
+        var keys = SourceFiles("CsvExcelToolbox.Cli", "*.cs")
+            .SelectMany(f => ToolKey().Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+            .ToHashSet();
+        Assert.True(keys.Count > 10);
+        Assert.Empty(keys.Except(Strings.English.Keys));
+        Assert.Empty(Strings.English.Keys.Where(k => k.StartsWith("cli.", StringComparison.Ordinal)).Except(keys));
+    }
+
+    [GeneratedRegex(@"(?:texts\[|texts\.Format\(|UserMessage\(|ToolboxException\(|new\()""([a-zA-Z.]+)""")]
+    private static partial Regex ToolKey();
 
     [Fact]
     public void Every_choice_has_a_label()

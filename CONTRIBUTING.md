@@ -35,18 +35,22 @@ English screenshots, with the same files and steps, into `docs/screenshots/fi` u
 
 ## Guidelines
 
+The lasting rules of the app, for people and for AI agents, are in
+[.github/copilot-instructions.md](.github/copilot-instructions.md); [AGENTS.md](AGENTS.md) points to the same file.
+
 - **Small, focused pull requests** with a clear description of the change and why it is needed.
 - **Tests:** add or update tests with every behaviour change. File-format code needs tests with awkward input
   (quotes, line breaks, encodings, empty cells, very long values).
-- **Core and UI:** keep file formats, steps and export in `CsvExcelToolbox.Core` without UI code. A new step is a
+- **Core and UI:** keep file formats, steps and export in `CsvExcelToolbox.Core` without UI code, so
+  that the app and the command-line tool give the same result. A new step is a
   record in `Transforms/Steps.cs`, registered for JSON in `Step.cs`, validated in `PresetSerializer`, and gets a
   view model and an editor in the app.
 - **Streaming:** steps and formats work row by row; do not load whole files into memory. A step that must see all
   rows (like sorting) needs a bounded-memory approach.
 - **Safety:** never evaluate formulas or run macros from workbooks, keep the formula injection protection of CSV
   exports, give every regular expression a timeout, and never replace a file without the user's confirmation.
-- **Translations:** every user-visible text goes into both dictionaries in `Localization/Strings.cs` with the same
-  key; a test fails if a key is missing or unused.
+- **Translations:** every user-visible text goes into both dictionaries in
+  `src/CsvExcelToolbox.Core/Localization/Strings.cs` with the same key; a test fails if a key is missing.
 - **Dependencies:** avoid new dependencies where possible. New packages must have a permissive licence
   (`dotnet run scripts/check-licenses.cs`); update [docs/dependency-licenses.md](docs/dependency-licenses.md) and
   `THIRD-PARTY-NOTICES.txt`. Package versions are locked (`packages.lock.json`).

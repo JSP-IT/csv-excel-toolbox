@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using CsvExcelToolbox.Core.Presets;
 
 namespace CsvExcelToolbox.App.Services;
 
@@ -13,9 +14,8 @@ public sealed class AppSettings
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    /// <summary>The folder for settings and presets: %APPDATA%\CsvExcelToolbox, ~/.config/CsvExcelToolbox or ~/Library/Application Support/CsvExcelToolbox.</summary>
-    public static string DefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "CsvExcelToolbox");
+    /// <summary>The folder for settings and presets.</summary>
+    public static string DefaultFolder => AppFolder.Default;
 
     public static AppSettings Load(string folder)
     {

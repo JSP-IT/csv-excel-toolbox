@@ -11,9 +11,9 @@ hash. The full licence texts of everything in the release packages are in
 | Component | Version | Licence | Used for |
 |---|---|---|---|
 | .NET runtime | 10 | MIT | Runtime, included in the self-contained packages |
-| Avalonia (Avalonia, Desktop, Themes.Fluent, Skia, HarfBuzz, Win32, X11, Native, FreeDesktop, …) | 12.2.1 | MIT | User interface |
+| Avalonia (Avalonia, Desktop, Themes.Fluent, Skia, HarfBuzz, Win32, X11, Native, FreeDesktop, …) | 12.2.2 | MIT | User interface |
 | Avalonia.Angle.Windows.Natives (ANGLE) | 2.1 | BSD-3-Clause | Graphics on Windows |
-| Avalonia.Fonts.Inter | 12.2.1 | MIT; the Inter font: SIL Open Font License 1.1 | Font |
+| Avalonia.Fonts.Inter | 12.2.2 | MIT; the Inter font: SIL Open Font License 1.1 | Font |
 | SkiaSharp, HarfBuzzSharp and their native assets | 3.119 / 8.3 | MIT (native libraries: notices in THIRD-PARTY-NOTICES.txt) | Rendering and text shaping |
 | MicroCom.Runtime, Tmds.DBus.Protocol | 0.11 / 0.94 | MIT | Avalonia platform integration |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | View models |

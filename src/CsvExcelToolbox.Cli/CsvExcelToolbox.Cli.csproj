@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Not the name of the app, which is in the same folder of the package. -->
+    <AssemblyName>csv-toolbox</AssemblyName>
+    <RootNamespace>CsvExcelToolbox.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CsvExcelToolbox.Core\CsvExcelToolbox.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CsvExcelToolbox.App.Tests" />
+  </ItemGroup>
+
+</Project>

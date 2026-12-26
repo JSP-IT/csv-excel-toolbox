@@ -166,6 +166,16 @@ public static class PresetSerializer
     }
 }
 
+/// <summary>Where the application keeps its settings and presets. The command-line tool finds the saved presets there too.</summary>
+public static class AppFolder
+{
+    /// <summary>%APPDATA%\CsvExcelToolbox, ~/.config/CsvExcelToolbox or ~/Library/Application Support/CsvExcelToolbox.</summary>
+    public static string Default =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "CsvExcelToolbox");
+
+    public static string Presets(string dataFolder) => Path.Combine(dataFolder, "presets");
+}
+
 /// <summary>Presets saved as JSON files in one folder.</summary>
 public sealed class PresetStore(string folder)
 {
