@@ -2,7 +2,7 @@
 
 CSV and Excel Toolbox is a desktop app (.NET 10, Avalonia) that cleans, merges, converts and splits CSV and Excel
 files with steps that can be saved as presets, and a command-line tool (`csv-toolbox`) that runs the presets. It is
-one of the JSP-IT Business Suite apps.
+one of the Business Suite apps.
 
 ## Build and test
 
