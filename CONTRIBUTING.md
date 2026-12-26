@@ -29,9 +29,15 @@ dotnet run scripts/check-licenses.cs
 ```
 
 CI runs the same on Linux, Windows and macOS and builds the packages for all platforms. If you change the user
-interface, render the screenshots with `CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test --project
-tests/CsvExcelToolbox.App.Tests` and include the updated images. The same run renders Finnish versions of the
-English screenshots, with the same files and steps, into `docs/screenshots/fi` under the same file names.
+interface, render the screenshots and include the updated images:
+
+```bash
+CSV_TOOLBOX_SCREENSHOTS="$PWD/docs/screenshots" dotnet test --project tests/CsvExcelToolbox.App.Tests \
+  --filter-class CsvExcelToolbox.App.Tests.Screenshots
+```
+
+The same run renders Finnish versions of the English screenshots, with the same files and steps, into
+`docs/screenshots/fi` under the same file names.
 
 ## Guidelines
 

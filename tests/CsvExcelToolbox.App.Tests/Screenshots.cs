@@ -10,7 +10,7 @@ namespace CsvExcelToolbox.App.Tests;
 
 /// <summary>
 /// Renders the screenshots of the documentation from the sample files. Runs only when the environment variable
-/// CSV_TOOLBOX_SCREENSHOTS names the output folder: <c>CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test ...</c>.
+/// CSV_TOOLBOX_SCREENSHOTS names the output folder: the command is in CONTRIBUTING.md.
 /// The English screenshots also get Finnish versions with the same steps and the Finnish twins of the sample files
 /// (products-fi.xlsx) in the subfolder <c>fi</c> under the same file names.
 /// </summary>

@@ -311,13 +311,13 @@
           "Avalonia.Fonts.Inter": "[12.2.2, )",
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "CsvExcelToolbox.Core": "[0.1.2, )"
+          "CsvExcelToolbox.Core": "[0.2.0, )"
         }
       },
       "csv-toolbox": {
         "type": "Project",
         "dependencies": {
-          "CsvExcelToolbox.Core": "[0.1.2, )"
+          "CsvExcelToolbox.Core": "[0.2.0, )"
         }
       },
       "csvexceltoolbox.core": {

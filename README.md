@@ -6,20 +6,21 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#installation)
 
-> **Part of [JSP-IT Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install CSV and Excel Toolbox from the suite dashboard's download page, and it also works on its own, as described below.
+> **Part of [Business Suite](https://github.com/JSP-IT/jsp-business-suite)**: JSP-IT business apps as one self-hosted suite, with single sign-on, a shared dashboard and one Docker Compose setup. People install CSV and Excel Toolbox from the suite dashboard's download page, and it also works on its own, as described below.
 
 A desktop application for **cleaning, merging, converting and splitting CSV files and Excel workbooks** on Windows,
 macOS and Linux. Open one or more files, build a list of steps (trim spaces, find and replace, remove empty rows and
 duplicates, rename and reorder columns, filter, sort), see the result immediately, and export it as **CSV** or
 **XLSX**: one file, or split into several. Save the steps as a **preset** and run them again on next month's file.
-The interface is available in **Finnish and English**, in light and dark themes.
+The interface is available in **Finnish and English**, in light and dark themes. In Finnish the app is called
+*CSV- ja Excel-työkalut*.
 
 Everything happens on your computer. The files are only read; nothing is saved until you export, and an original
 file is never replaced without asking. No accounts, cloud services or telemetry.
 
 ![Cleaning a customer list: four steps, the result table and the export settings](docs/screenshots/clean-customers.png)
 
-> **Status: v0.1.2.** Maintenance update of the first release. See the [changelog](CHANGELOG.md).
+> **Status: v0.2.0.** Adds a command-line tool that runs saved presets without a window. See the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -66,7 +67,7 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
   region).
 - **Presets**: save the steps under a name, apply them to other files, and import or export them as JSON files to
   share with colleagues.
-- **Command-line tool** (from the next release): run a saved preset on files from a script or a scheduled task, see
+- **Command-line tool**: run a saved preset on files from a script or a scheduled task, see
   [Running presets without a window](#running-presets-without-a-window).
 - **Safe by default**: protection against spreadsheet formula injection in CSV exports, formulas and macros in
   workbooks are never run, and replacing an existing file, or one of the opened files, is always confirmed.
@@ -93,14 +94,14 @@ it against `SHA256SUMS`. The packages include the .NET runtime; nothing else nee
 
 | System | Package | How to start |
 |---|---|---|
-| Windows 10 and 11 (x64) | `csv-excel-toolbox-v0.1.2-win-x64.zip` | Extract the folder and run `CsvExcelToolbox.exe` |
-| macOS 14 or later, Apple Silicon | `csv-excel-toolbox-v0.1.2-osx-arm64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
-| macOS 14 or later, Intel | `csv-excel-toolbox-v0.1.2-osx-x64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
-| Linux x64 | `csv-excel-toolbox-v0.1.2-linux-x64.tar.gz` | `tar -xzf csv-excel-toolbox-v0.1.2-linux-x64.tar.gz` and run `CsvExcelToolbox` in the folder |
+| Windows 10 and 11 (x64) | `csv-excel-toolbox-v0.2.0-win-x64.zip` | Extract the folder and run `CsvExcelToolbox.exe` |
+| macOS 14 or later, Apple Silicon | `csv-excel-toolbox-v0.2.0-osx-arm64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
+| macOS 14 or later, Intel | `csv-excel-toolbox-v0.2.0-osx-x64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
+| Linux x64 | `csv-excel-toolbox-v0.2.0-linux-x64.tar.gz` | `tar -xzf csv-excel-toolbox-v0.2.0-linux-x64.tar.gz` and run `CsvExcelToolbox` in the folder |
 
 You can also open files directly: `CsvExcelToolbox sales.csv prices.xlsx`.
 
-The packages are not code-signed by a certificate in v0.1.2:
+The packages are not code-signed by a certificate in v0.2.0:
 
 - **Windows** SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
 - **macOS** blocks apps from unidentified developers on first launch. Try to open the app once, then choose
@@ -140,7 +141,7 @@ values Excel saved; dates are written as ISO dates (2026-03-01).
 
 ## Running presets without a window
 
-From the next release, the package has a command-line tool, `csv-toolbox` (`csv-toolbox.exe` on Windows), beside the
+The package has a command-line tool, `csv-toolbox` (`csv-toolbox.exe` on Windows), beside the
 app. It runs a preset on files with the same code as the app, so the same preset, files and settings give the same
 result. Use it for work that repeats: a nightly file from another system, or a server without a desktop.
 
@@ -174,7 +175,7 @@ needs the ICU library (`libicu`), which desktops have and small server installat
 
 ## Operating Modes and Deployment Options
 
-CSV and Excel Toolbox works on its own on one computer, without JSP-IT Business Suite, a server or an account. That is
+CSV and Excel Toolbox works on its own on one computer, without Business Suite, a server or an account. That is
 the default and the way everyone uses it.
 
 | Mode | Support | In this app |
@@ -184,7 +185,7 @@ the default and the way everyone uses it.
 | Local | Not applicable | Meant for apps that run in a browser. This is a desktop app; see Offline. |
 | Offline | Supported | Needs no network at all after the package has been downloaded. |
 | Isolated | Not applicable | A setting for servers. This app never opens a network connection, so there is nothing to turn off. |
-| Headless | Supported **from the next release** | `csv-toolbox` runs saved presets from a script, also without a desktop. |
+| Headless | Supported | `csv-toolbox` runs saved presets from a script, also without a desktop. |
 | Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard. There is no shared sign-in and no data connection. |
 
 | | |
@@ -221,7 +222,7 @@ the default and the way everyone uses it.
 ## Integrations with other JSP-IT applications
 
 There are none, and none are needed: the app connects to no other application, and has no sign-in, roles or settings
-for it. JSP-IT Business Suite offers the app only for download.
+for it. Business Suite offers the app only for download.
 
 It can open the CSV files that you export from other apps, like any CSV file, and you can import its results where an
 app accepts them. No app has a special format for it, so check the column names that the receiving app expects.

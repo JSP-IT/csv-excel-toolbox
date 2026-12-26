@@ -13,7 +13,8 @@ We aim to acknowledge reports within 5 business days and will agree on a fix and
 
 | Version | Supported |
 | --- | --- |
-| 0.1.x | Yes |
+| 0.2.x | Yes |
+| 0.1.x | No: update to 0.2.x |
 
 ## Scope
 
@@ -46,5 +47,5 @@ file.
 
 ## Known limitations
 
-- The packages are not signed with a code-signing certificate in v0.1.2 (the macOS bundle has an ad hoc signature).
+- The packages are not signed with a code-signing certificate in v0.2.0 (the macOS bundle has an ad hoc signature).
 - Sorting large data writes temporary files to the system temporary folder; they are deleted afterwards.
