@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Data;
 using Avalonia.Markup.Xaml;
 using CsvExcelToolbox.Core;
+using CsvExcelToolbox.Core.Localization;
 
 namespace CsvExcelToolbox.App.Localization;
 
@@ -14,9 +15,7 @@ public sealed class Loc : INotifyPropertyChanged
 {
     public static Loc Instance { get; } = new();
 
-    public static IReadOnlyList<string> Languages { get; } = ["en", "fi"];
-
-    private IReadOnlyDictionary<string, string> _texts = Strings.English;
+    private Texts _texts = new("en");
 
     private Loc()
     {
@@ -25,19 +24,16 @@ public sealed class Loc : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>"en" or "fi".</summary>
-    public string Language { get; private set; } = "en";
+    public string Language => _texts.Language;
 
     /// <summary>The culture of the language, for formatting numbers in messages.</summary>
-    public CultureInfo Culture { get; private set; } = CultureInfo.GetCultureInfo("en-US");
+    public CultureInfo Culture => _texts.Culture;
 
-    public string this[string key] => _texts.TryGetValue(key, out var text) ? text : Strings.English.TryGetValue(key, out var english) ? english : key;
+    public string this[string key] => _texts[key];
 
     public void SetLanguage(string language)
     {
-        language = Languages.Contains(language) ? language : "en";
-        Language = language;
-        _texts = language == "fi" ? Strings.Finnish : Strings.English;
-        Culture = CultureInfo.GetCultureInfo(language == "fi" ? "fi-FI" : "en-US");
+        _texts = new Texts(language);
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
         LanguageChanged?.Invoke(this, EventArgs.Empty);
@@ -47,17 +43,11 @@ public sealed class Loc : INotifyPropertyChanged
     public event EventHandler? LanguageChanged;
 
     /// <summary>The language for a culture: Finnish for Finnish, otherwise English.</summary>
-    public static string LanguageFor(CultureInfo culture) => culture.TwoLetterISOLanguageName == "fi" ? "fi" : "en";
+    public static string LanguageFor(CultureInfo culture) => Texts.LanguageFor(culture);
 
-    public string Format(string key, params object[] args) => string.Format(Culture, this[key], args.Select(FormatArg).ToArray());
+    public string Format(string key, params object[] args) => _texts.Format(key, args);
 
-    public string Format(UserMessage message) => Format(message.Key, message.Args);
-
-    private object FormatArg(object arg) => arg switch
-    {
-        int or long => string.Format(Culture, "{0:N0}", arg),
-        _ => arg,
-    };
+    public string Format(UserMessage message) => _texts.Format(message);
 }
 
 /// <summary>A translated text in XAML: <c>Text="{l:T Open}"</c>.</summary>

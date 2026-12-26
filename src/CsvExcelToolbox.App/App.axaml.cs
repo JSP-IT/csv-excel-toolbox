@@ -44,7 +44,7 @@ public sealed class App : Application
 
         var window = new MainWindow();
         var dialogs = new DialogService(window);
-        viewModel = new MainViewModel(dialogs, new PresetStore(Path.Combine(DataFolder, "presets")), CultureInfo.CurrentCulture)
+        viewModel = new MainViewModel(dialogs, new PresetStore(AppFolder.Presets(DataFolder)), CultureInfo.CurrentCulture)
         {
             Theme = Choices.Find(Choices.Themes, settings.Theme),
         };

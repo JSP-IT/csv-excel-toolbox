@@ -21,7 +21,6 @@ namespace CsvExcelToolbox.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     public const int PreviewRows = 1000;
-    public const int MaxFiles = 100;
 
     private static readonly HashSet<string> ExportSettings =
     [
@@ -195,12 +194,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var added = new List<SourceFileViewModel>();
         foreach (var path in paths)
         {
-            if (!SourceFileViewModel.IsSupported(path) || !File.Exists(path))
+            if (!SourceFiles.IsSupported(path) || !File.Exists(path))
             {
                 skipped.Add(System.IO.Path.GetFileName(path));
                 continue;
             }
-            if (Sources.Any(s => PreparedExport.SamePath(s.Path, path)) || Sources.Count >= MaxFiles)
+            if (Sources.Any(s => PreparedExport.SamePath(s.Path, path)) || Sources.Count >= SourceFiles.MaxFiles)
             {
                 continue;
             }
@@ -386,9 +385,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ITableSource table;
         try
         {
-            table = ready.Length == 1 && !AddSourceColumn
-                ? ready[0].Table!
-                : new MergedSource(ready.Select(s => (s.Table!, s.FileName)).ToArray(), AddSourceColumn ? SourceColumnName : null);
+            table = SourceFiles.Combine(ready.Select(s => (s.Table!, s.FileName)).ToArray(), AddSourceColumn ? SourceColumnName : null);
         }
         catch (ToolboxException e)
         {
