@@ -12,7 +12,8 @@ A desktop application for **cleaning, merging, converting and splitting CSV file
 macOS and Linux. Open one or more files, build a list of steps (trim spaces, find and replace, remove empty rows and
 duplicates, rename and reorder columns, filter, sort), see the result immediately, and export it as **CSV** or
 **XLSX**: one file, or split into several. Save the steps as a **preset** and run them again on next month's file.
-The interface is available in **Finnish and English**, in light and dark themes.
+The interface is available in **Finnish and English**, in light and dark themes. In Finnish the app is called
+*CSV- ja Excel-työkalut*.
 
 Everything happens on your computer. The files are only read; nothing is saved until you export, and an original
 file is never replaced without asking. No accounts, cloud services or telemetry.
