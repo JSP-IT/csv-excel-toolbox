@@ -107,11 +107,14 @@ jobs:
           grep -q "samples/customers.csv" contents.txt
           grep -q "samples/presets/clean-customers.json" contents.txt
           case "${{ matrix.rid }}" in
-            win-*) grep -q "CsvExcelToolbox.exe" contents.txt ;;
+            win-*) grep -q "CsvExcelToolbox.exe" contents.txt
+                   grep -q "/csv-toolbox.exe$" contents.txt ;;
             osx-*) grep -q "CSV and Excel Toolbox.app/Contents/MacOS/CsvExcelToolbox" contents.txt
                    grep -q "CSV and Excel Toolbox.app/Contents/Info.plist" contents.txt
-                   grep -q "CSV and Excel Toolbox.app/Contents/_CodeSignature" contents.txt ;;
-            *) grep -q "/CsvExcelToolbox$" contents.txt ;;
+                   grep -q "CSV and Excel Toolbox.app/Contents/_CodeSignature" contents.txt
+                   grep -q "/csv-toolbox$" contents.txt ;;
+            *) grep -q "/CsvExcelToolbox$" contents.txt
+               grep -q "/csv-toolbox$" contents.txt ;;
           esac
           if grep -E "\.(pdb|xml)$" contents.txt; then echo "::error::Debug symbols or API documentation in the package"; exit 1; fi
       - name: The program starts (Linux)
@@ -135,6 +138,27 @@ jobs:
           cat smoke.log
           kill -0 "$pid" || { echo "::error::The program exited"; exit 1; }
           kill "$pid"
+      - name: The command-line tool runs a preset (Linux and macOS, Apple Silicon)
+        if: matrix.rid == 'linux-x64' || matrix.rid == 'osx-arm64'
+        shell: bash
+        run: |
+          cd smoke/csv-excel-toolbox-*
+          mkdir out
+          # No display and no desktop folders: the tool works on a server too.
+          run() { env -u DISPLAY ./csv-toolbox "$@"; }
+          run --version
+          run --help --lang fi > out/help.txt
+          grep -q "Esimerkkejä" out/help.txt
+          run --preset samples/presets/clean-customers.json --output out/clean.csv --culture fi-FI --lang fi samples/customers.csv
+          grep -q "Virtanen" out/clean.csv
+          run --preset samples/presets/clean-customers.json --output out/clean.xlsx --culture fi-FI samples/customers.csv
+          test -s out/clean.xlsx
+          code=0; run --preset samples/presets/clean-customers.json --output out/clean.csv samples/customers.csv || code=$?
+          test "$code" = 1 || { echo "::error::Expected exit code 1, got $code"; exit 1; }
+          code=0; run --preset "No such preset" --output out/other.csv samples/customers.csv || code=$?
+          test "$code" = 1 || { echo "::error::Expected exit code 1, got $code"; exit 1; }
+          code=0; run --output out/other.csv samples/customers.csv || code=$?
+          test "$code" = 2 || { echo "::error::Expected exit code 2, got $code"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: csv-excel-toolbox-${{ matrix.rid }}
