@@ -5,6 +5,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Command-line tool `csv-toolbox` in the packages: runs a preset on files without a window, for example from a
+  scheduled task or on a server. It reads, merges, splits and writes files as the app does, has messages and
+  `--help` in Finnish and English, and exit codes for scripts. Files being read are never replaced, and other
+  existing files only with `--overwrite`. The packages are larger, because the tool has its own .NET runtime.
+- The README tells which operating modes there are and how the app works with other JSP-IT apps.
+
+### Fixed
+
+- The README gives the right folder of settings and presets on macOS: `~/Library/Application Support/CsvExcelToolbox`.
+- The licence notices give the version of Avalonia that is in the packages (12.2.2).
+
 ## [0.1.2] - 2026-12-13
 
 ### Changed

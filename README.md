@@ -28,6 +28,9 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
 - [Installation](#installation)
 - [Usage](#usage)
 - [Examples](#examples)
+- [Running presets without a window](#running-presets-without-a-window)
+- [Operating Modes and Deployment Options](#operating-modes-and-deployment-options)
+- [Integrations with other JSP-IT applications](#integrations-with-other-jsp-it-applications)
 - [Supported files and limits](#supported-files-and-limits)
 - [Data, privacy and security](#data-privacy-and-security)
 - [Building from source](#building-from-source)
@@ -63,6 +66,8 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
   region).
 - **Presets**: save the steps under a name, apply them to other files, and import or export them as JSON files to
   share with colleagues.
+- **Command-line tool** (from the next release): run a saved preset on files from a script or a scheduled task, see
+  [Running presets without a window](#running-presets-without-a-window).
 - **Safe by default**: protection against spreadsheet formula injection in CSV exports, formulas and macros in
   workbooks are never run, and replacing an existing file, or one of the opened files, is always confirmed.
 - **Finnish and English** interface; **light, dark and system** themes.
@@ -133,6 +138,98 @@ a column* and *Region*, and export to `sales.xlsx`: you get `sales_East.xlsx`, `
 than 0, rename or drop columns and export as CSV in the encoding your other system expects. Formula cells give the
 values Excel saved; dates are written as ISO dates (2026-03-01).
 
+## Running presets without a window
+
+From the next release, the package has a command-line tool, `csv-toolbox` (`csv-toolbox.exe` on Windows), beside the
+app. It runs a preset on files with the same code as the app, so the same preset, files and settings give the same
+result. Use it for work that repeats: a nightly file from another system, or a server without a desktop.
+
+```bash
+# Clean a Finnish customer list with a preset file
+./csv-toolbox --preset samples/presets/clean-customers.json --output clean.csv --culture fi-FI samples/customers.csv
+
+# Combine the sales files, sort them with a preset saved in the app, and write one workbook for each region
+./csv-toolbox --preset "Sales by date" --output sales.xlsx --source-column "Source file" --split-column Region samples/sales-202?.csv
+```
+
+- `--preset` is a preset file, or the name of a preset saved in the app by the same user.
+- The ending of `--output` decides the format: `.csv` or `.xlsx`. As in the app, CSV files get commas, UTF-8 with BOM
+  and protection against formulas unless you choose another delimiter or encoding.
+- A preset has only the steps. The delimiter, the sheet, the output format and splitting are options of the tool.
+- `--culture` tells how numbers and dates are written in the data, for example `fi-FI` for `1 250,50`. Without it the
+  tool uses the settings of the computer, as the app does. Give it in scheduled tasks and on servers, where the
+  settings are often others than your own.
+- Files that are read are never replaced. Other existing files are replaced only with `--overwrite`.
+- The result goes to the standard output, and errors and notes to the standard error, in Finnish or English
+  (`--lang fi` or `--lang en`). `csv-toolbox --help` shows every option.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Done: the files were written |
+| 1 | A file, the preset or the data was refused, or a file could not be read or written. Files are not left half-written. |
+| 2 | Wrong options |
+
+On macOS, allow the tool once with `xattr -d com.apple.quarantine csv-toolbox` in the extracted folder. On Linux it
+needs the ICU library (`libicu`), which desktops have and small server installations may not.
+
+## Operating Modes and Deployment Options
+
+CSV and Excel Toolbox works on its own on one computer, without JSP-IT Business Suite, a server or an account. That is
+the default and the way everyone uses it.
+
+| Mode | Support | In this app |
+|---|---|---|
+| Standalone | Supported | The default. Extract the package and start the app. |
+| Server | Not supported | One person works with files on their own computer; there is nothing to share through a server. |
+| Local | Not applicable | Meant for apps that run in a browser. This is a desktop app; see Offline. |
+| Offline | Supported | Needs no network at all after the package has been downloaded. |
+| Isolated | Not applicable | A setting for servers. This app never opens a network connection, so there is nothing to turn off. |
+| Headless | Supported **from the next release** | `csv-toolbox` runs saved presets from a script, also without a desktop. |
+| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard. There is no shared sign-in and no data connection. |
+
+| | |
+|---|---|
+| Needs a server | No |
+| Internet and local network | Not needed. Your files may be on a network drive like any other files. |
+| Sign-in | None |
+| Where the data is | In your own CSV and Excel files, where you keep them |
+| Data this app owns | Only its settings and presets |
+| Synchronization | None. Copy a preset file to share it. |
+| Backup and restore | Back up your files as usual. Save presets to files, or copy the folder in [Data, privacy and security](#data-privacy-and-security). |
+
+### When something is not available
+
+- **No internet**: no effect.
+- **The suite's dashboard is away**: no effect; only the download page is there.
+- **A network drive disappears while exporting**: the app or the tool says that the file could not be read or written.
+  An export gets its final name only when it is complete.
+
+### Examples
+
+- **On your own computer**: open last month's files, build the steps once, save them as a preset, and apply it again
+  next month.
+- **In a scheduled task**: export the preset from the app to a file, and let the task run
+  `csv-toolbox --preset report.json --output report.xlsx --overwrite --culture fi-FI export.csv` every night. Check the
+  exit code, and keep the messages for the case that a file is refused.
+- **In a closed network**: copy the package and `SHA256SUMS` in on a USB drive. Nothing is downloaded when the app is
+  used.
+
+**Limits**: one person at a time; export settings are not part of a preset; see also
+[Supported files and limits](#supported-files-and-limits). How the modes work in the whole suite:
+[operating modes](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/operating-modes.md).
+
+## Integrations with other JSP-IT applications
+
+There are none, and none are needed: the app connects to no other application, and has no sign-in, roles or settings
+for it. JSP-IT Business Suite offers the app only for download.
+
+It can open the CSV files that you export from other apps, like any CSV file, and you can import its results where an
+app accepts them. No app has a special format for it, so check the column names that the receiving app expects.
+Each app owns its own data; this one only reads the files you choose and writes new ones.
+
+How the apps of the suite work together:
+[app connections](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/app-connections.md).
+
 ## Supported files and limits
 
 | | |
@@ -152,7 +249,7 @@ numbers are not kept; there is no undo for an export (the original is kept unles
   and written only where you export them.
 - Settings (language, theme) and presets are stored in your user profile:
   - Windows: `%APPDATA%\CsvExcelToolbox`
-  - macOS: `~/.config/CsvExcelToolbox`
+  - macOS: `~/Library/Application Support/CsvExcelToolbox`
   - Linux: `~/.config/CsvExcelToolbox` (or under `$XDG_CONFIG_HOME`)
 - Exports are first written to a temporary file next to the target and moved into place only when complete, so a
   failure never leaves a half-written file behind.
@@ -168,6 +265,7 @@ Requirements: the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 dotnet run --project src/CsvExcelToolbox.App                 # start the app
+dotnet run --project src/CsvExcelToolbox.Cli -- --help       # the command-line tool
 dotnet test --solution CsvExcelToolbox.slnx                  # unit, file-format and UI tests (headless)
 dotnet run scripts/check-licenses.cs                         # licence check of all NuGet packages
 CSV_TOOLBOX_SCREENSHOTS=docs/screenshots dotnet test --project tests/CsvExcelToolbox.App.Tests   # README screenshots, Finnish versions in docs/screenshots/fi
@@ -185,6 +283,8 @@ flowchart LR
   P --> S[Sources<br/>CSV, XLSX, merged]
   P --> E[Exporter<br/>CSV, XLSX, split]
   VM --> PR[Presets<br/>JSON]
+  CLI[csv-toolbox<br/>command line] --> P
+  CLI --> PR
   S --> CH[CsvHelper]
   S --> OX[Open XML SDK]
 ```
@@ -198,14 +298,18 @@ flowchart LR
     row, and the on-disk sorter.
   - `Export/`: writing to temporary files, splitting and the confirmed replace.
   - `Presets/`: strict JSON validation and the preset folder.
-- `CsvExcelToolbox.App`: views, view models, localization (`Localization/Strings.cs`, English and Finnish with the
-  same keys, checked by a test) and dialogs.
+  - `Localization/`: the texts of both programs (`Strings.cs`, English and Finnish with the same keys, checked by a
+    test).
+- `CsvExcelToolbox.App`: views, view models and dialogs.
+- `CsvExcelToolbox.Cli`: the command-line tool `csv-toolbox`. It only reads the options and calls the core library;
+  tests compare its files with those the app writes.
 - Tests use xUnit v3; the UI tests run the real windows in Avalonia's headless platform and render the screenshots.
 
 ```
 csv-excel-toolbox/
 ├── src/CsvExcelToolbox.Core/    formats, steps, export, presets
 ├── src/CsvExcelToolbox.App/     the desktop application
+├── src/CsvExcelToolbox.Cli/     the command-line tool
 ├── tests/                       core tests and headless UI tests
 ├── samples/                     example files and a preset
 ├── packaging/macos/             Info.plist and icon of the app bundle
