@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.Core.Presets;
@@ -132,6 +133,12 @@ public static class PresetSerializer
                     Text(key?.Column, MaxColumnNameLength, $"{path}.keys.column", required: true);
                 }
                 break;
+            case SuiteTemplateStep s:
+                Text(s.Template, MaxNameLength, $"{path}.template", required: true);
+                Text(s.Language, MaxNameLength, $"{path}.language", required: true);
+                Texts(s.Columns, MaxColumnNameLength, $"{path}.columns");
+                Texts(s.Values, MaxTextLength, $"{path}.values");
+                break;
             default:
                 throw new ToolboxException("presetInvalid", path);
         }
@@ -150,6 +157,19 @@ public static class PresetSerializer
         if (value is null || value.Length > max || (required && value.Trim().Length == 0) || value.Any(c => char.IsControl(c) && c is not ('\t' or '\n' or '\r')))
         {
             throw new ToolboxException("presetInvalid", path);
+        }
+    }
+
+    private static void Texts(IReadOnlyDictionary<string, string>? texts, int max, string path)
+    {
+        if (texts is null || texts.Count > MaxListItems)
+        {
+            throw new ToolboxException("presetInvalid", path);
+        }
+        foreach (var (key, value) in texts)
+        {
+            Text(key, MaxNameLength, path, required: true);
+            Text(value, max, path);
         }
     }
 

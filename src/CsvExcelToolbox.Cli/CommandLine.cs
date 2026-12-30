@@ -3,6 +3,7 @@ using CsvExcelToolbox.Core;
 using CsvExcelToolbox.Core.Export;
 using CsvExcelToolbox.Core.Formats;
 using CsvExcelToolbox.Core.Localization;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Text;
 
 namespace CsvExcelToolbox.Cli;
@@ -16,7 +17,7 @@ internal sealed class CommandLine
     private static readonly string[] ValueOptions =
     [
         "-p", "--preset", "-o", "--output", "--read-delimiter", "--read-encoding", "--sheet", "--source-column", "--delimiter", "--encoding",
-        "--line-ending", "--split-rows", "--split-column", "--culture", "--lang",
+        "--line-ending", "--split-rows", "--split-column", "--culture", "--lang", "--template", "--template-language", "--report",
     ];
 
     private static readonly Dictionary<string, char> Delimiters = new(StringComparer.OrdinalIgnoreCase)
@@ -35,6 +36,15 @@ internal sealed class CommandLine
     /// <summary>A preset file, or the name of a preset saved in the application.</summary>
     public string Preset { get; private set; } = string.Empty;
 
+    /// <summary>The Business Suite template to use after the steps of the preset, or empty.</summary>
+    public string Template { get; private set; } = string.Empty;
+
+    /// <summary>The language of the file that the template makes. Null when it was not given.</summary>
+    public string? TemplateLanguage { get; private set; }
+
+    /// <summary>The file for the mistakes that a template finds, or empty.</summary>
+    public string Report { get; private set; } = string.Empty;
+
     public string Output { get; private set; } = string.Empty;
 
     public bool Overwrite { get; private set; }
@@ -51,6 +61,9 @@ internal sealed class CommandLine
     public string? SourceColumn { get; private set; }
 
     public CsvWriteSettings Csv { get; private set; } = new();
+
+    /// <summary>The way of writing CSV was asked for, so a template must not change it silently.</summary>
+    public bool ChoosesCsv { get; private set; }
 
     public SplitMode Split { get; private set; } = SplitMode.None;
 
@@ -164,6 +177,15 @@ internal sealed class CommandLine
             case "-p" or "--preset":
                 Preset = value;
                 return null;
+            case "--template":
+                Template = value;
+                return SuiteTemplates.Find(value) is not null ? null : Invalid(name, value, SuiteTemplates.All.Select(t => t.Id).ToArray());
+            case "--template-language":
+                TemplateLanguage = value;
+                return Texts.Languages.Contains(value) ? null : Invalid(name, value, Texts.Languages);
+            case "--report":
+                Report = value;
+                return null;
             case "-o" or "--output":
                 Output = value;
                 return null;
@@ -178,6 +200,7 @@ internal sealed class CommandLine
                 return null;
             case "--delimiter" when Delimiters.TryGetValue(value, out var delimiter):
                 Csv = Csv with { Delimiter = delimiter };
+                ChoosesCsv = true;
                 return null;
             case "--read-delimiter" or "--delimiter":
                 return Invalid(name, value, ["comma", "semicolon", "tab", "pipe"]);
@@ -186,9 +209,11 @@ internal sealed class CommandLine
                 return TextEncodings.ReadEncodings.Contains(value) ? null : Invalid(name, value, TextEncodings.ReadEncodings);
             case "--encoding":
                 Csv = Csv with { Encoding = value };
+                ChoosesCsv = true;
                 return TextEncodings.WriteEncodings.Contains(value) ? null : Invalid(name, value, TextEncodings.WriteEncodings);
             case "--line-ending":
                 Csv = Csv with { NewLine = value == "lf" ? "\n" : "\r\n" };
+                ChoosesCsv = true;
                 return value is "lf" or "crlf" ? null : Invalid(name, value, ["crlf", "lf"]);
             case "--split-rows" or "--split-column" when Split != SplitMode.None:
                 return new UserMessage("cli.splitTwice");
@@ -226,9 +251,13 @@ internal sealed class CommandLine
         {
             return new UserMessage("cli.filesRequired");
         }
-        if (Preset.Length == 0)
+        if (Preset.Length == 0 && Template.Length == 0)
         {
             return new UserMessage("cli.presetRequired");
+        }
+        if (Template.Length == 0 && TemplateLanguage is not null)
+        {
+            return new UserMessage("cli.templateLanguageAlone");
         }
         if (Output.Length == 0)
         {

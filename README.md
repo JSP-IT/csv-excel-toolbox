@@ -12,6 +12,7 @@ A desktop application for **cleaning, merging, converting and splitting CSV file
 macOS and Linux. Open one or more files, build a list of steps (trim spaces, find and replace, remove empty rows and
 duplicates, rename and reorder columns, filter, sort), see the result immediately, and export it as **CSV** or
 **XLSX**: one file, or split into several. Save the steps as a **preset** and run them again on next month's file.
+**Templates** make checked import files for other Business Suite apps, such as a price list or a list of journeys.
 The interface is available in **Finnish and English**, in light and dark themes. In Finnish the app is called
 *CSV- ja Excel-työkalut*.
 
@@ -29,6 +30,7 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
 - [Installation](#installation)
 - [Usage](#usage)
 - [Examples](#examples)
+- [Files for other Business Suite apps](#files-for-other-business-suite-apps)
 - [Running presets without a window](#running-presets-without-a-window)
 - [Operating Modes and Deployment Options](#operating-modes-and-deployment-options)
 - [Integrations with other JSP-IT applications](#integrations-with-other-jsp-it-applications)
@@ -67,6 +69,10 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
   region).
 - **Presets**: save the steps under a name, apply them to other files, and import or export them as JSON files to
   share with colleagues.
+- **Business Suite templates**: make a file that Mileage Tracker, Stock Counter, Price List Builder, Cashflow Planner,
+  Expense Calculator or Equipment Checkout imports. Columns are found by their Finnish or English names, and every
+  row is checked before anything is written, see
+  [Files for other Business Suite apps](#files-for-other-business-suite-apps).
 - **Command-line tool**: run a saved preset on files from a script or a scheduled task, see
   [Running presets without a window](#running-presets-without-a-window).
 - **Safe by default**: protection against spreadsheet formula injection in CSV exports, formulas and macros in
@@ -76,7 +82,8 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
   a workbook with formulas and dates, and a [preset](samples/presets/clean-customers.json) for the customer list.
   The sales files and the workbook also have Finnish twins with the same rows, codes and prices
   ([sales-2025-fi.csv](samples/sales-2025-fi.csv), [sales-2026-fi.csv](samples/sales-2026-fi.csv),
-  [products-fi.xlsx](samples/products-fi.xlsx)).
+  [products-fi.xlsx](samples/products-fi.xlsx)). [samples/suite-templates](samples/suite-templates) has an example for
+  each template.
 
 ## Screenshots
 
@@ -86,6 +93,8 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
 | Merging two files and splitting the export (Finnish) | A workbook in the dark theme |
 | ![The start view: drop files or open them](docs/screenshots/start.png) | ![Cleaning a customer list](docs/screenshots/clean-customers.png) |
 | Start | Cleaning a customer list |
+| ![Journeys for Mileage Tracker: the template step has the list of mistakes with row numbers and the settings of the file](docs/screenshots/suite-template.png) | ![The same in Finnish](docs/screenshots/fi/suite-template.png) |
+| A Business Suite template that found mistakes | The same in Finnish |
 
 ## Installation
 
@@ -139,6 +148,32 @@ a column* and *Region*, and export to `sales.xlsx`: you get `sales_East.xlsx`, `
 than 0, rename or drop columns and export as CSV in the encoding your other system expects. Formula cells give the
 values Excel saved; dates are written as ISO dates (2026-03-01).
 
+## Files for other Business Suite apps
+
+Lists in spreadsheets rarely have the columns that an app wants. A template makes the file for you: it finds the
+columns by their names, writes dates, numbers and words the way the app reads them, and checks every row against the
+app's own limits. You import the file in the app yourself. The toolbox connects to no app.
+
+| App | Template | The files were accepted by |
+|---|---|---|
+| Mileage Tracker | Journeys, with their customers and projects | The app's own import, version after 0.1.1 |
+| Stock Counter | Product list | The app's import code, version after 0.2.1 |
+| Price List Builder | Rows of a price list | The app's import code, version after 0.8.0 |
+| Cashflow Planner | Actual payments; planned payments | The app's import code, version after 0.6.0 |
+| Expense Calculator | Expenses | The app's import code, version after 0.1.1 |
+| Equipment Checkout | Equipment; borrowers | The import page of version 0.6.0 |
+
+1. Open your file and choose *Add a step → Business Suite template*, then the app.
+2. Look at the columns. Choose the ones that were not found, and write a value for the ones that your file does not
+   have, for example *business* as the type of every journey.
+3. Read the list of mistakes. Each has the row, the column, the value and what is wrong. *Save the list of mistakes…*
+   writes it to a file. Correct the original, or choose to leave out the rows with mistakes: until then nothing is
+   exported.
+4. Export. The language of the file decides its headings, delimiter and decimals.
+
+Try it with [journeys-with-mistakes.csv](samples/suite-templates/journeys-with-mistakes.csv). The columns and limits of
+every template, and how each was verified: [docs/suite-templates.md](docs/suite-templates.md).
+
 ## Running presets without a window
 
 The package has a command-line tool, `csv-toolbox` (`csv-toolbox.exe` on Windows), beside the
@@ -153,10 +188,20 @@ result. Use it for work that repeats: a nightly file from another system, or a s
 ./csv-toolbox --preset "Sales by date" --output sales.xlsx --source-column "Source file" --split-column Region samples/sales-202?.csv
 ```
 
+```bash
+# Make a file for Expense Calculator with a template, and save the mistakes for the person who corrects them
+./csv-toolbox --template expense-calculator-expenses --template-language fi --culture fi-FI \
+  --report mistakes.csv --output expenses.csv samples/suite-templates/expense-calculator-expenses/source.csv
+```
+
 - `--preset` is a preset file, or the name of a preset saved in the app by the same user.
 - The ending of `--output` decides the format: `.csv` or `.xlsx`. As in the app, CSV files get commas, UTF-8 with BOM
   and protection against formulas unless you choose another delimiter or encoding.
 - A preset has only the steps. The delimiter, the sheet, the output format and splitting are options of the tool.
+- `--template` makes a file for another Business Suite app, alone or after the steps of a preset. A preset may also have
+  the template in it, with the columns chosen in the app. `--template-language` is `en` (the default) or `fi`. The
+  template decides the delimiter, the encoding and the line endings, so options for them are refused.
+- `--report` saves the mistakes that the template found, also when nothing else is written because of them.
 - `--culture` tells how numbers and dates are written in the data, for example `fi-FI` for `1 250,50`. Without it the
   tool uses the settings of the computer, as the app does. Give it in scheduled tasks and on servers, where the
   settings are often others than your own.
@@ -186,7 +231,7 @@ the default and the way everyone uses it.
 | Offline | Supported | Needs no network at all after the package has been downloaded. |
 | Isolated | Not applicable | A setting for servers. This app never opens a network connection, so there is nothing to turn off. |
 | Headless | Supported | `csv-toolbox` runs saved presets from a script, also without a desktop. |
-| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard. There is no shared sign-in and no data connection. |
+| Suite-integrated | Partially supported | Installed from the download page of the suite's dashboard. Templates make import files for other apps. There is no shared sign-in and no data connection. |
 
 | | |
 |---|---|
@@ -221,12 +266,22 @@ the default and the way everyone uses it.
 
 ## Integrations with other JSP-IT applications
 
-There are none, and none are needed: the app connects to no other application, and has no sign-in, roles or settings
-for it. Business Suite offers the app only for download.
+The app connects to no other application, and has no sign-in, roles or settings for it. Business Suite offers the app
+only for download.
 
-It can open the CSV files that you export from other apps, like any CSV file, and you can import its results where an
-app accepts them. No app has a special format for it, so check the column names that the receiving app expects.
-Each app owns its own data; this one only reads the files you choose and writes new ones.
+What it has is files. [Templates](#files-for-other-business-suite-apps) make import files for six apps, one way, and you
+import them yourself:
+
+| | |
+|---|---|
+| Apps | Mileage Tracker, Stock Counter, Price List Builder, Cashflow Planner, Expense Calculator, Equipment Checkout |
+| Data | The rows of your own file, in the CSV format that the app documents |
+| Direction | One way: a file from the toolbox to the app. Nothing is read from the app or sent to it. |
+| Needed | No. The apps have their own exports and forms, and the toolbox works without them. |
+| When the app is away | No effect: the file waits on your computer. |
+
+It can also open the CSV files that you export from any app, like other CSV files. Each app owns its own data; this
+one only reads the files you choose and writes new ones.
 
 How the apps of the suite work together:
 [app connections](https://github.com/JSP-IT/jsp-business-suite/blob/main/docs/app-connections.md).
@@ -242,7 +297,8 @@ How the apps of the suite work together:
 | Limits | 16 384 columns, 16 MB per CSV row, 1 048 576 rows per Excel sheet (split larger exports), 32 767 characters per Excel cell (longer text is shortened and reported), 500 files per split export. |
 
 Known limitations: exported workbooks have no formatting (fonts, widths, colours); cell formats other than dates and
-numbers are not kept; there is no undo for an export (the original is kept unless you confirm replacing it).
+numbers are not kept; templates check a file against the documented limits of an app, not against the data in it, and
+an app may later change its import ([docs/suite-templates.md](docs/suite-templates.md)); there is no undo for an export (the original is kept unless you confirm replacing it).
 
 ## Data, privacy and security
 
@@ -298,6 +354,8 @@ flowchart LR
   - `Transforms/`: steps as plain records (so presets are just JSON), the pipeline that runs them lazily row by
     row, and the on-disk sorter.
   - `Export/`: writing to temporary files, splitting and the confirmed replace.
+  - `Suite/`: the templates for other apps as data (names, words and limits), and the step that checks and writes the
+    rows.
   - `Presets/`: strict JSON validation and the preset folder.
   - `Localization/`: the texts of both programs (`Strings.cs`, English and Finnish with the same keys, checked by a
     test).
@@ -312,10 +370,10 @@ csv-excel-toolbox/
 ├── src/CsvExcelToolbox.App/     the desktop application
 ├── src/CsvExcelToolbox.Cli/     the command-line tool
 ├── tests/                       core tests and headless UI tests
-├── samples/                     example files and a preset
+├── samples/                     example files, a preset and examples of the templates
 ├── packaging/macos/             Info.plist and icon of the app bundle
 ├── scripts/                     packaging and licence check
-└── docs/                        screenshots and dependency licences
+└── docs/                        templates, screenshots and dependency licences
 ```
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

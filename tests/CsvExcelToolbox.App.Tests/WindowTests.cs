@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
@@ -66,6 +67,32 @@ public sealed class WindowTests
         var editor = window.FindControl<ContentControl>("StepEditor")!;
         Assert.Contains(editor.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Replace with");
         Assert.Contains(editor.GetVisualDescendants().OfType<CheckBox>(), c => c.Content as string == "Spent");
+        window.Close();
+        return true;
+    }, TestContext.Current.CancellationToken);
+
+    [Fact]
+    public Task A_template_shows_its_columns_and_the_mistakes() => HeadlessApp.Session.Dispatch(async () =>
+    {
+        using var folder = new TempFolder();
+        var (window, vm) = Show();
+        await vm.AddFilesAsync([folder.Write("products.csv", "Product;Colour\nCoffee;brown\n;red\n")]);
+        vm.AddStepCommand.Execute("suiteTemplate");
+        await vm.RefreshNowAsync();
+        ((SuiteTemplateStepViewModel)vm.Steps[0]).Template = Choices.Find(Choices.SuiteTemplates, "stock-counter-products");
+        await vm.RefreshNowAsync();
+        Dispatcher.UIThread.RunJobs();
+
+        var editor = window.FindControl<ContentControl>("StepEditor")!;
+        Assert.Contains("Row 3, Name: A value is needed.", Texts(editor));
+        Assert.Contains(editor.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && b.Command == vm.SaveMistakesCommand);
+        // Every control for the columns has a name for screen readers.
+        var fields = editor.GetVisualDescendants().OfType<ItemsControl>().Single(c => c.Name == "TemplateFields");
+        var names = fields.GetVisualDescendants().Where(c => c is ComboBox or TextBox && ((Control)c).TemplatedParent is null).Select(c => AutomationProperties.GetName((Control)c)).ToArray();
+        Assert.Equal(2 * ((SuiteTemplateStepViewModel)vm.Steps[0]).Fields.Count, names.Length);
+        Assert.Equal(names.Length, names.Distinct().Count());
+        Assert.All(names, n => Assert.False(string.IsNullOrWhiteSpace(n)));
+        Assert.False(window.FindControl<ComboBox>("FormatBox")!.IsEffectivelyVisible);
         window.Close();
         return true;
     }, TestContext.Current.CancellationToken);

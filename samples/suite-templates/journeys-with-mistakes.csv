@@ -1,0 +1,8 @@
+Date,Vehicle,Plate,Origin,Destination,Purpose,Type,Kilometres,Rate EUR/km,Compensation,Notes
+2026-11-02,Van,ABC-123,Office,"Customer, Newport",Visit for a quote,business,41,0.55,22.55,
+2026-11-03,Van,ABC-123,Office,Wholesaler,Materials,business,12.3,,,
+2026-11-31,Van,ABC-123,Office,Site,Installation,business,18,,,
+2026-11-05,Van,ABC-123,Office,Home,,private,8,,,
+2026-11-06,Van,ABC-123,Office,"Customer, Cardiff",,business,"1,250",,,
+2026-11-09,Van,ABC-123,Office,Site,Installation,business,18,0.55,19.90,Agreed by phone
+2026-11-10,Van,ABC-123,Site,Office,Installation,business,18,0.55,9.90,

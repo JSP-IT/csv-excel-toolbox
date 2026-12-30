@@ -1,6 +1,7 @@
 using System.Globalization;
 using CsvExcelToolbox.Core.Formats;
 using CsvExcelToolbox.Core.Presets;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.Core.Export;
@@ -139,6 +140,11 @@ public static class Exporter
         {
             throw new ToolboxException("targetMissing");
         }
+        var template = pipeline.Template?.Template;
+        if (pipeline.Template is { } output)
+        {
+            options = options.Format == OutputFormat.Csv ? options with { Csv = SuiteTemplate.Csv(output.Language) } : throw new ToolboxException("templateNeedsCsv");
+        }
         var target = Path.GetFullPath(options.TargetPath);
         var folder = Path.GetDirectoryName(target) ?? throw new ToolboxException("targetMissing");
         var stem = Path.GetFileNameWithoutExtension(target);
@@ -151,6 +157,7 @@ public static class Exporter
 
         var files = new List<(string Temp, string Target)>();
         var writers = new Dictionary<string, ITableWriter>(StringComparer.OrdinalIgnoreCase);
+        var written = new Dictionary<ITableWriter, long>();
         var warnings = new List<UserMessage>();
         ITableWriter? current = null;
         long rows = 0;
@@ -214,6 +221,14 @@ public static class Exporter
                         writer = current!;
                         break;
                 }
+                if (template is not null)
+                {
+                    written[writer] = written.GetValueOrDefault(writer) + 1;
+                    if (written[writer] > template.MaxRows)
+                    {
+                        throw new ToolboxException("templateTooManyRows", template.Title, template.MaxRows);
+                    }
+                }
                 writer.WriteRow(row);
                 rowsInFile++;
                 rows++;
@@ -247,7 +262,16 @@ public static class Exporter
         {
             writer.Dispose();
         }
-        var merged = warnings.GroupBy(w => w.Key).Select(g => g.Count() == 1 ? g.First() : new UserMessage(g.Key, [g.Sum(w => Convert.ToInt64(w.Args[0], CultureInfo.InvariantCulture)), .. g.First().Args.Skip(1)])).ToArray();
+        if (template?.MaxBytes is { } maxBytes && files.Any(f => new FileInfo(f.Temp).Length > maxBytes))
+        {
+            files.ForEach(f => PreparedExport.TryDelete(f.Temp));
+            throw new ToolboxException("templateFileTooLarge", template.Title, maxBytes / (1024 * 1024));
+        }
+        var merged = warnings.GroupBy(w => w.Key).Select(g => g.Count() == 1 ? g.First() : new UserMessage(g.Key, [g.Sum(w => Convert.ToInt64(w.Args[0], CultureInfo.InvariantCulture)), .. g.First().Args.Skip(1)])).ToList();
+        if (template is { KeepsApostrophe: true } && merged.FirstOrDefault(w => w.Key == "formulasProtected") is { } apostrophes)
+        {
+            merged.Add(new UserMessage("templateApostrophe", template.Title, apostrophes.Args[0]));
+        }
         return new PreparedExport(files, sourceFiles, rows, merged);
     }
 

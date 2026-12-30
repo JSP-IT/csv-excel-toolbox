@@ -1,6 +1,7 @@
 using CsvExcelToolbox.App.ViewModels;
 using CsvExcelToolbox.Core.Export;
 using CsvExcelToolbox.Core.Presets;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.App.Tests;
@@ -339,5 +340,114 @@ public sealed class ViewModelTests
         var preset = new Preset { Name = "x", Steps = steps };
         var again = new Preset { Name = "x", Steps = steps.Select(s => StepViewModel.FromStep(s).ToStep()).ToArray() };
         Assert.Equal(PresetSerializer.Serialize(preset), PresetSerializer.Serialize(again));
+    }
+
+    private const string Journeys = "Pvm;Mistä;Minne;Asia;Laji;Matka\n2.11.2026;Toimisto;Työmaa;Asennus;työajo;41\n31.11.2026;Toimisto;Työmaa;Asennus;työajo;18\n";
+
+    private static async Task<(MainViewModel ViewModel, SuiteTemplateStepViewModel Template)> OpenJourneys(TempFolder folder, FakeDialogs dialogs)
+    {
+        var vm = Factory.CreateViewModel(folder, dialogs);
+        await vm.AddFilesAsync([folder.Write("journeys.csv", Journeys)]);
+        vm.AddStepCommand.Execute("suiteTemplate");
+        var template = (SuiteTemplateStepViewModel)vm.Steps[0];
+        template.Template = Choices.Find(Choices.SuiteTemplates, "mileage-tracker-journeys");
+        await Settle(vm);
+        return (vm, template);
+    }
+
+    [Fact]
+    public async Task A_template_shows_what_it_found_and_exports_the_file_for_the_app()
+    {
+        using var folder = new TempFolder();
+        var dialogs = new FakeDialogs { ExportTarget = folder.File("out.csv") };
+        var (vm, template) = await OpenJourneys(folder, dialogs);
+
+        Assert.Equal("Pvm", template.Fields.Single(f => f.Field.Key == "date").Source!.Column);
+        Assert.Null(template.Fields.Single(f => f.Field.Key == "vehicle").Source!.Column);
+        var purpose = template.Fields.Single(f => f.Field.Key == "purpose");
+        Assert.Null(purpose.Source!.Column);
+        purpose.Source = purpose.Options.Single(o => o.Column == "Asia");
+        template.Fields.Single(f => f.Field.Key == "vehicle").Value = "Van";
+        await Settle(vm);
+
+        Assert.True(template.HasProblems);
+        Assert.StartsWith("Row 3, Date “31.11.2026”: ", Assert.Single(template.Problems), StringComparison.Ordinal);
+        Assert.False(vm.CanExport);
+        Assert.True(vm.HasTemplate);
+        Assert.False(vm.ShowsCsvSettings || vm.ShowsXlsxSettings);
+
+        template.LeaveOut = true;
+        vm.Format = Choices.Find(Choices.Formats, OutputFormat.Xlsx);
+        await Settle(vm);
+        await vm.ExportCommand.ExecuteAsync(null);
+        Assert.Equal("Date,Vehicle,From,To,Purpose,Type,Distance km\r\n2026-11-02,Van,Toimisto,Työmaa,Asennus,business,41\r\n", await File.ReadAllTextAsync(folder.File("out.csv")));
+
+        template.Enabled = false;
+        await Settle(vm);
+        Assert.False(vm.HasTemplate);
+        Assert.True(vm.ShowsXlsxSettings);
+        Assert.Null(template.Report);
+    }
+
+    [Fact]
+    public async Task The_mistakes_of_a_template_are_saved_to_a_file()
+    {
+        using var folder = new TempFolder();
+        var dialogs = new FakeDialogs { ExportTarget = folder.File("journeys.csv") };
+        var (vm, template) = await OpenJourneys(folder, dialogs);
+
+        // The file being read is never replaced.
+        await vm.SaveMistakesCommand.ExecuteAsync(template);
+        Assert.Equal(Journeys, await File.ReadAllTextAsync(folder.File("journeys.csv")));
+
+        dialogs.ExportTarget = folder.Write("mistakes.csv", "keep me");
+        dialogs.ConfirmAnswer = false;
+        await vm.SaveMistakesCommand.ExecuteAsync(template);
+        Assert.Equal("keep me", await File.ReadAllTextAsync(dialogs.ExportTarget));
+        Assert.Single(dialogs.Confirmations);
+
+        dialogs.ConfirmAnswer = true;
+        await vm.SaveMistakesCommand.ExecuteAsync(template);
+        Assert.StartsWith("Row,Column,Value,Mistake\r\n", await File.ReadAllTextAsync(dialogs.ExportTarget), StringComparison.Ordinal);
+        Assert.Contains("mistakes.csv", vm.Status, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_template_stays_the_last_step_and_there_is_one()
+    {
+        using var folder = new TempFolder();
+        var (vm, template) = await OpenJourneys(folder, new FakeDialogs());
+        vm.AddStepCommand.Execute("trim");
+        vm.AddStepCommand.Execute("sort");
+        vm.AddStepCommand.Execute("suiteTemplate");
+        Assert.Equal(["trim", "sort", "suiteTemplate"], vm.Steps.Select(s => s.Kind));
+        Assert.Same(template, vm.SelectedStep);
+
+        // Moved by hand it says what is wrong.
+        vm.MoveStepUpCommand.Execute(template);
+        await Settle(vm);
+        Assert.NotNull(template.Error);
+        Assert.False(vm.CanExport);
+    }
+
+    [Fact]
+    public async Task Choices_of_a_template_are_kept_in_a_step_and_cleared_with_the_app()
+    {
+        using var folder = new TempFolder();
+        var (vm, template) = await OpenJourneys(folder, new FakeDialogs());
+        var from = template.Fields.Single(f => f.Field.Key == "from");
+        from.Source = from.Options.Single(o => o.Column == "Minne");
+        await Settle(vm);
+        // "Minne" was found for the destination, but a column chosen by hand is not taken twice by itself.
+        Assert.Null(template.Fields.Single(f => f.Field.Key == "to").Source!.Column);
+
+        var step = (SuiteTemplateStep)template.ToStep();
+        Assert.Equal("Minne", step.Columns["from"]);
+        var copy = (SuiteTemplateStep)StepViewModel.FromStep(step).ToStep();
+        Assert.Equal(step.Columns, copy.Columns);
+        Assert.Equal((step.Template, step.Language, step.Numbers, step.Dates), (copy.Template, copy.Language, copy.Numbers, copy.Dates));
+
+        template.Template = Choices.Find(Choices.SuiteTemplates, "stock-counter-products");
+        Assert.Empty(((SuiteTemplateStep)template.ToStep()).Columns);
     }
 }

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using CsvExcelToolbox.App.Localization;
 using CsvExcelToolbox.App.ViewModels;
 using CsvExcelToolbox.Core.Localization;
+using CsvExcelToolbox.Core.Suite;
 
 namespace CsvExcelToolbox.App.Tests;
 
@@ -106,6 +107,8 @@ public sealed partial class LocalizationTests
             .. Choices.LineEndings.Select(c => c.Key), .. Choices.Formats.Select(c => c.Key), .. Choices.SplitModes.Select(c => c.Key),
             .. Choices.Operators.Select(c => c.Key), .. Choices.SortModes.Select(c => c.Key), .. Choices.Themes.Select(c => c.Key),
             .. Choices.Languages.Select(c => c.Key), .. Choices.StepKinds.Select(c => c.Key),
+            .. Choices.SuiteTemplates.Select(c => c.Key), .. Choices.TemplateNumbers.Select(c => c.Key), .. Choices.TemplateDates.Select(c => c.Key),
+            .. SuiteTemplates.All.Select(t => t.Note.Key),
             .. StepViewModel.Kinds.Select(k => "step." + k), "summary.removeEmptyRows", "summary.removeEmptyColumns",
         ];
         Assert.Empty(keys.Except(Strings.English.Keys));
@@ -126,5 +129,13 @@ public sealed partial class LocalizationTests
         Loc.Instance.SetLanguage("sv");
         Assert.Equal("en", Loc.Instance.Language);
         Assert.Equal("missing.key", Loc.Instance["missing.key"]);
+    }
+
+    [Fact]
+    public void The_documents_have_every_template_and_column()
+    {
+        var text = File.ReadAllText(Path.Combine(RepositoryRoot(), "docs", "suite-templates.md"));
+        Assert.All(Core.Suite.SuiteTemplates.All, t => Assert.Contains($"| `{t.Id}` |", text, StringComparison.Ordinal));
+        Assert.All(Core.Suite.SuiteTemplates.All.SelectMany(t => t.Fields).SelectMany(f => new[] { f.English, f.Finnish }), h => Assert.Contains(h, text, StringComparison.Ordinal));
     }
 }

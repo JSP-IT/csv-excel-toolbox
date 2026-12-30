@@ -1,0 +1,5 @@
+Tuotenumero;EAN;Tuotteen nimi;Hyllypaikka;Mittayksikkö;Varastosaldo;Ostohinta
+KAH-001;2000123000015;Kahvipavut tumma paahto 1 kg;Hylly A;kg;12;18,90 €
+MAI-001;2000123000138, 2000999000010;Kaurajuoma barista 1 l;Kylmiö;l;36;1,95
+KAH-001;2000123000015;Kahvipavut tumma paahto 1 kg;Varasto;kg;1 250,125;18,90
+;;"Laatikko, suuri; ""XL""";Varasto;kpl;0;0,1255

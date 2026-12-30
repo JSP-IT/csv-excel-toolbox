@@ -1,0 +1,4 @@
+﻿Name,Category,Type,Amount,Period,Payment month,VAT %,Amount includes VAT,Percent of revenue,Included,Notes
+Vuokra,Toimitilat,fixed,2400.00,monthly,1,25.5,no,,yes,
+Yritysvakuutus,Vakuutukset,fixed,1450.50,annual,3,0,yes,,yes,"Sopimus nro 12; ""laaja"""
+Raaka-aineet,Materiaalit,variable,,,,14,,31.125,,'-tarkista-
