@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using CsvExcelToolbox.Core.Suite;
 
 namespace CsvExcelToolbox.Core.Transforms;
 
@@ -16,6 +17,7 @@ namespace CsvExcelToolbox.Core.Transforms;
 [JsonDerivedType(typeof(ColumnsStep), "columns")]
 [JsonDerivedType(typeof(FilterStep), "filter")]
 [JsonDerivedType(typeof(SortStep), "sort")]
+[JsonDerivedType(typeof(SuiteTemplateStep), "suiteTemplate")]
 public abstract record Step
 {
     /// <summary>Disabled steps are kept in the list but skipped.</summary>
@@ -40,6 +42,9 @@ public sealed record StepContext(CultureInfo Culture, CancellationToken Cancella
     /// <summary>Folder for the temporary files of sorting large tables. Null for the system temporary folder.</summary>
     public string? TempFolder { get; init; }
 
+    /// <summary>The last day that a template accepts for something that has happened.</summary>
+    public DateOnly Today { get; init; } = DateOnly.FromDateTime(DateTime.Today);
+
     /// <summary>The most rows sorted in memory at once.</summary>
     internal int SortChunkRows { get; init; } = 250_000;
 
@@ -53,6 +58,12 @@ internal sealed class BoundStep(IReadOnlyList<string> columns, Func<IEnumerable<
     public IReadOnlyList<string> Columns { get; } = columns;
 
     public IReadOnlyList<UserMessage> Warnings { get; } = warnings ?? [];
+
+    /// <summary>Why the result must not be exported, although the step can show it.</summary>
+    public UserMessage? Error { get; init; }
+
+    /// <summary>What a template found in the rows.</summary>
+    public TemplateReport? Report { get; init; }
 
     public IEnumerable<string[]> Apply(IEnumerable<string[]> rows) => apply(rows);
 }

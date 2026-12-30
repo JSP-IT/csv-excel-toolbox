@@ -4,6 +4,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CsvExcelToolbox.App.Localization;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.App.ViewModels;
@@ -14,9 +15,14 @@ namespace CsvExcelToolbox.App.ViewModels;
 /// </summary>
 public abstract partial class StepViewModel : ObservableObject
 {
-    public static IReadOnlyList<string> Kinds { get; } = ["trim", "findReplace", "removeEmptyRows", "removeEmptyColumns", "removeDuplicates", "columns", "filter", "sort"];
+    public static IReadOnlyList<string> Kinds { get; } = ["trim", "findReplace", "removeEmptyRows", "removeEmptyColumns", "removeDuplicates", "columns", "filter", "sort", "suiteTemplate"];
 
-    private static readonly HashSet<string> NotChanges = [nameof(Error), nameof(Warnings), nameof(Summary), nameof(Title), nameof(AvailableColumns), nameof(HasError), nameof(HasWarnings), nameof(Number)];
+    private static readonly HashSet<string> NotChanges =
+    [
+        nameof(Error), nameof(Warnings), nameof(Summary), nameof(Title), nameof(AvailableColumns), nameof(HasError), nameof(HasWarnings), nameof(Number),
+        nameof(SuiteTemplateStepViewModel.Report), nameof(SuiteTemplateStepViewModel.ReportText), nameof(SuiteTemplateStepViewModel.Problems),
+        nameof(SuiteTemplateStepViewModel.HasReport), nameof(SuiteTemplateStepViewModel.HasProblems), nameof(SuiteTemplateStepViewModel.Note),
+    ];
 
     protected StepViewModel(string kind)
     {
@@ -69,6 +75,7 @@ public abstract partial class StepViewModel : ObservableObject
         "columns" => new ColumnsStepViewModel(),
         "filter" => new FilterStepViewModel(),
         "sort" => new SortStepViewModel(),
+        "suiteTemplate" => new SuiteTemplateStepViewModel(),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
@@ -84,6 +91,7 @@ public abstract partial class StepViewModel : ObservableObject
             ColumnsStep s => ColumnsStepViewModel.From(s),
             FilterStep s => new FilterStepViewModel { Column = s.Column, Operator = Choices.Find(Choices.Operators, s.Operator), Value = s.Value, MatchCase = s.MatchCase },
             SortStep s => SortStepViewModel.From(s),
+            SuiteTemplateStep s => SuiteTemplateStepViewModel.From(s),
             _ => throw new ArgumentOutOfRangeException(nameof(step)),
         };
         result.Enabled = step.Enabled;

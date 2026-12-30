@@ -6,6 +6,7 @@ using CsvExcelToolbox.Core.Export;
 using CsvExcelToolbox.Core.Formats;
 using CsvExcelToolbox.Core.Localization;
 using CsvExcelToolbox.Core.Presets;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.Cli;
@@ -24,6 +25,9 @@ internal static class Tool
 
     /// <summary>The arguments are wrong.</summary>
     public const int WrongUsage = 2;
+
+    /// <summary>How many mistakes of a template are written to the standard error.</summary>
+    private const int ShownMistakes = 20;
 
     /// <param name="args">The arguments.</param>
     /// <param name="output">Gets the result, the help and the version.</param>
@@ -53,7 +57,11 @@ internal static class Tool
 
         try
         {
-            var preset = ReadPreset(line.Preset, presetFolder);
+            var steps = Steps(line, presetFolder);
+            if (line.Report.Length > 0 && !steps.Any(s => s is SuiteTemplateStep { Enabled: true }))
+            {
+                throw new ToolboxException("cli.reportNeedsTemplate");
+            }
             var tables = OpenFiles(line, cancellationToken);
             foreach (var (table, name) in tables)
             {
@@ -63,13 +71,21 @@ internal static class Tool
                 }
             }
             var source = SourceFiles.Combine(tables, line.SourceColumn);
-            var pipeline = Pipeline.Build(source, preset.Steps, new StepContext(line.Culture, cancellationToken));
+            var pipeline = Pipeline.Build(source, steps, new StepContext(line.Culture, cancellationToken));
             foreach (var outcome in pipeline.Outcomes)
             {
                 foreach (var message in outcome.Error is null ? outcome.Warnings : [outcome.Error])
                 {
                     error.WriteLine(texts.Format("message.step", outcome.Index + 1, texts.Format(message)));
                 }
+            }
+            if (pipeline.Report is { } report)
+            {
+                WriteMistakes(line, source, report, texts, error);
+            }
+            if (pipeline.Template is not null && line.ChoosesCsv)
+            {
+                throw new ToolboxException("cli.templateDecides");
             }
             return pipeline.HasErrors ? Refused : Write(line, source, pipeline, texts, output, error, cancellationToken);
         }
@@ -121,6 +137,44 @@ internal static class Tool
             ? texts.Format("status.exported", prepared.RowsWritten, prepared.Targets[0])
             : texts.Format("status.exportedFiles", prepared.RowsWritten, prepared.Targets.Count, Path.GetDirectoryName(prepared.Targets[0]) ?? string.Empty));
         return Done;
+    }
+
+    /// <summary>The steps of the preset, and after them the template.</summary>
+    private static List<Step> Steps(CommandLine line, string presetFolder)
+    {
+        List<Step> steps = line.Preset.Length == 0 ? [] : [.. ReadPreset(line.Preset, presetFolder).Steps];
+        if (line.Template.Length > 0)
+        {
+            steps.Add(new SuiteTemplateStep { Template = line.Template, Language = line.TemplateLanguage ?? "en" });
+        }
+        return steps;
+    }
+
+    /// <summary>Tells the first mistakes that the template found, and saves the list if it was asked for.</summary>
+    private static void WriteMistakes(CommandLine line, ITableSource source, TemplateReport report, Texts texts, TextWriter error)
+    {
+        foreach (var problem in report.Problems.Take(ShownMistakes))
+        {
+            error.WriteLine(texts.Format(problem.Message));
+        }
+        if (report.ProblemCount > ShownMistakes)
+        {
+            error.WriteLine(texts.Format("cli.moreMistakes", report.ProblemCount - ShownMistakes));
+        }
+        if (line.Report.Length == 0)
+        {
+            return;
+        }
+        if (source.Files.Append(line.Output).Any(f => PreparedExport.SamePath(f, line.Report)))
+        {
+            throw new FileProblem(line.Report, new UserMessage("cli.sourceTarget"));
+        }
+        if (File.Exists(line.Report) && !line.Overwrite)
+        {
+            throw new FileProblem(line.Report, new UserMessage("cli.targetExists"));
+        }
+        report.Save(line.Report, texts, line.Overwrite);
+        error.WriteLine(texts.Format("cli.reportSaved", line.Report));
     }
 
     /// <summary>A preset from a file, or by the name it was saved with in the application.</summary>

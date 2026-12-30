@@ -89,11 +89,13 @@ public sealed class Screenshots
         await Save(window, vm, "merge-split-fi.png");
 
         await WorkbookDark("en", "");
+        await JourneysWithMistakes("en", "");
 
         // The Finnish versions of the English screenshots, with the same steps and the Finnish twins of the files.
         (window, vm) = await Open("fi", "light");
         await Save(window, vm, "start.png", "fi");
         await CleanCustomers("fi", "fi");
+        await JourneysWithMistakes("fi", "fi");
         vm = await WorkbookDark("fi", "fi");
 
         vm.Theme = Choices.Find(Choices.Themes, "system");
@@ -120,6 +122,18 @@ public sealed class Screenshots
         sort.Keys[0].Mode = Choices.Find(Choices.SortModes, SortMode.Number);
         vm.SelectedStep = duplicates;
         await Save(window, vm, "clean-customers.png", folder);
+    }
+
+    /// <summary>5. Journeys for Mileage Tracker, with mistakes to correct: journeys-with-mistakes.csv, or its Finnish twin.</summary>
+    private static async Task JourneysWithMistakes(string language, string folder)
+    {
+        var (window, vm) = await Open(language, "light", "suite-templates/journeys-with-mistakes" + (language == "fi" ? "-fi" : "") + ".csv");
+        // High enough for the list of mistakes and the settings under it.
+        window.Height = 1240;
+        vm.AddStepCommand.Execute("suiteTemplate");
+        await vm.RefreshNowAsync();
+        ((SuiteTemplateStepViewModel)vm.Steps[0]).Template = Choices.Find(Choices.SuiteTemplates, "mileage-tracker-journeys");
+        await Save(window, vm, "suite-template.png", folder);
     }
 
     /// <summary>

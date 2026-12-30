@@ -239,6 +239,100 @@ public static class Strings
         ["tooManyFiles"] = "The export would create more than {0} files.",
         ["targetExists"] = "The file already exists: {0}",
 
+        ["step.suiteTemplate"] = "Business Suite template",
+        ["summary.suiteTemplate"] = "{0} · {1}",
+        ["suite.mileage-tracker-journeys"] = "Mileage Tracker: journeys",
+        ["suite.stock-counter-products"] = "Stock Counter: product list",
+        ["suite.price-list-builder-rows"] = "Price List Builder: rows of a price list",
+        ["suite.cashflow-planner-actual-payments"] = "Cashflow Planner: actual payments",
+        ["suite.cashflow-planner-planned-payments"] = "Cashflow Planner: planned payments",
+        ["suite.expense-calculator-expenses"] = "Expense Calculator: expenses",
+        ["suite.equipment-checkout-equipment"] = "Equipment Checkout: equipment",
+        ["suite.equipment-checkout-borrowers"] = "Equipment Checkout: borrowers",
+        ["suite.note.mileage-tracker-journeys"] = "The import is not in version 0.1.1 of Mileage Tracker, but in the next one. A customer or a project without its identifier is left out by the app.",
+        ["suite.note.stock-counter-products"] = "Costs with more than two decimals are rounded to cents by the app.",
+        ["suite.note.price-list-builder-rows"] = "The VAT rates must be in the settings of the app. An empty one means the default rate.",
+        ["suite.note.cashflow-planner-actual-payments"] = "Without a direction, negative amounts are payments and positive ones income.",
+        ["suite.note.cashflow-planner-planned-payments"] = "A scenario must be in the app already. Without a direction, negative amounts are payments and positive ones income.",
+        ["suite.note.expense-calculator-expenses"] = "If the file has no column for the type, write for example “fixed” as its value.",
+        ["suite.note.equipment-checkout-equipment"] = "A row with the asset tag of an item that is in the register updates it. Columns that are not in the file stay as they are, but an empty cell empties the field.",
+        ["suite.note.equipment-checkout-borrowers"] = "The file has personal data: delete it when it is no longer needed. A row with the reference of a borrower in the register updates it.",
+        ["template.app"] = "App and content",
+        ["template.language"] = "Language of the file",
+        ["template.numbers"] = "Numbers in the source",
+        ["template.dates"] = "Dates with slashes in the source",
+        ["template.leaveOut"] = "Leave out rows with mistakes",
+        ["template.columns"] = "Columns of the file",
+        ["template.columnsHint"] = "Choose where each column gets its values. The value is used for empty cells.",
+        ["template.required"] = "needed",
+        ["template.source"] = "Column of the source: {0}",
+        ["template.value"] = "Value for empty cells",
+        ["template.valueOf"] = "Value for empty cells: {0}",
+        ["template.none"] = "(not used)",
+        ["template.decides"] = "The template decides the format: CSV in UTF-8, with the delimiter and the decimal separator of the chosen language, and protected against formulas.",
+        ["template.check"] = "Check",
+        ["template.ready"] = "Rows ready: {0}",
+        ["template.mistakes"] = "Rows with mistakes: {0} (mistakes: {1})",
+        ["template.empty"] = "Empty rows left out: {0}",
+        ["template.more"] = "The first {0} mistakes are shown. The saved list has more.",
+        ["template.save"] = "Save the list of mistakes…",
+        ["template.saved"] = "Saved the list of mistakes to {0}.",
+        ["template.reportSource"] = "{0} is one of the opened files. Choose another name.",
+        ["template.reportName"] = "mistakes",
+        ["templateNumbers.Auto"] = "Detect from each number",
+        ["templateNumbers.Comma"] = "Decimal comma (1 234,50)",
+        ["templateNumbers.Point"] = "Decimal point (1,234.50)",
+        ["templateDates.Auto"] = "Not accepted",
+        ["templateDates.DayFirst"] = "Day first (17/02/2027)",
+        ["templateDates.MonthFirst"] = "Month first (02/17/2027)",
+        ["report.row"] = "Row",
+        ["report.column"] = "Column",
+        ["report.value"] = "Value",
+        ["report.problem"] = "Mistake",
+        ["report.more"] = "{0} more mistakes are not in this list.",
+        ["templateUnknown"] = "There is no template “{0}”.",
+        ["templateLanguage"] = "The language of the file cannot be “{0}”.",
+        ["templateField"] = "The template has no column “{0}”.",
+        ["templateNotLast"] = "The template must be the last step, because it checks the finished rows. Move it to the end.",
+        ["templateNeedsCsv"] = "A file for a Business Suite app must be CSV.",
+        ["templateColumnRequired"] = "Choose a column or write a value for “{0}”.",
+        ["templateColumnOneOf"] = "Choose a column for at least one of these: {0}.",
+        ["templateRefused"] = "Rows with mistakes: {0} of {1}. Correct them, or choose to leave them out.",
+        ["templateNoRows"] = "No row is ready to be exported.",
+        ["templateLeftOut"] = "{0} row(s) with mistakes are left out.",
+        ["templateManyRows"] = "There are {0} rows, but the app takes at most {1} in one file. Split the export into files of at most {1} rows.",
+        ["templateTooManyRows"] = "{0}: at most {1} rows in one file. Split the export into smaller files.",
+        ["templateFileTooLarge"] = "{0}: a file can be at most {1} MB. Split the export into smaller files.",
+        ["templateUnused"] = "Columns that are not used: {0}",
+        ["templateApostrophe"] = "{0}: the app keeps the apostrophe that protects {1} cell(s) from being run as formulas. Check them after importing.",
+        ["templateProblem"] = "Row {0}, {1}: {2}",
+        ["templateProblemValue"] = "Row {0}, {1} “{2}”: {3}",
+        ["templateRequired"] = "A value is needed.",
+        ["templateTooLong"] = "Longer than {0} characters.",
+        ["templateControl"] = "There are control characters in the text.",
+        ["templateDate"] = "Not a date such as 2027-02-17 or 17.2.2027.",
+        ["templateDateOrder"] = "The day and the month could be either way round. Choose the order in the settings of the template.",
+        ["templateNumber"] = "Not a number, or its separators are not where they should be.",
+        ["templateNumberTwoWays"] = "This could be two different numbers. Choose the decimal separator in the settings of the template.",
+        ["templateWhole"] = "Must be a whole number.",
+        ["templateDecimals"] = "At most {0} decimals.",
+        ["templateFraction"] = "Write a percentage as 25.5, not as 0.255.",
+        ["templateRange"] = "Must be from {0} to {1}.",
+        ["templateWord"] = "Must be one of these: {0}.",
+        ["templateCodes"] = "At most {0} codes of at most {1} characters.",
+        ["templateScientific"] = "A spreadsheet has turned the code into a number and lost digits. Correct it in the source as text.",
+        ["templateSourceId"] = "Not an identifier such as project-management/project:5.",
+        ["templateAssetTag"] = "Only letters, digits, spaces and the marks - _ . / # are accepted.",
+        ["templateEmail"] = "Not an email address.",
+        ["templateDuplicate"] = "The same as on row {0}.",
+        ["templateAmountSign"] = "With a direction the amount cannot be negative.",
+        ["templateUntil"] = "Before the first date.",
+        ["templateBothReadings"] = "Both readings of the odometer are needed, or neither.",
+        ["templateOdometerEnd"] = "Smaller than the reading at the start.",
+        ["templateDistance"] = "The distance or both readings of the odometer are needed.",
+        ["templateCompensation"] = "The distance times the rate is {0}.",
+        ["templatePrivate"] = "A private journey has no compensation, customer or project.",
+
         ["cli.seeHelp"] = "See csv-toolbox --help.",
         ["cli.unknownOption"] = "Unknown option: {0}",
         ["cli.valueMissing"] = "The option {0} needs a value.",
@@ -246,7 +340,7 @@ public static class Strings
         ["cli.unknownCulture"] = "Unknown culture: {0}. Use for example fi-FI or en-US.",
         ["cli.splitTwice"] = "Use only one of --split-rows and --split-column, once.",
         ["cli.filesRequired"] = "Give at least one CSV or Excel file.",
-        ["cli.presetRequired"] = "Give the preset with --preset.",
+        ["cli.presetRequired"] = "Give the preset with --preset, or a Business Suite template with --template.",
         ["cli.outputRequired"] = "Give the file to write with --output.",
         ["cli.outputFormat"] = "The output must be a .csv or .xlsx file: {0}",
         ["cli.presetMissing"] = "There is no such preset file, and no preset with this name in {0}.",
@@ -255,16 +349,36 @@ public static class Strings
         ["cli.tooManySources"] = "At most {0} files can be combined.",
         ["cli.sourceTarget"] = "This is one of the files being read, and it is never replaced. Choose another output.",
         ["cli.targetExists"] = "The file already exists. Nothing was written. Use --overwrite to replace it.",
+        ["cli.templateLanguageAlone"] = "--template-language needs --template.",
+        ["cli.templateDecides"] = "The template decides the delimiter, the encoding and the line endings. Leave out --delimiter, --encoding and --line-ending.",
+        ["cli.reportNeedsTemplate"] = "--report needs a template: give --template, or a preset that has one.",
+        ["cli.moreMistakes"] = "{0} more mistakes. Save them all with --report.",
+        ["cli.reportSaved"] = "Saved the list of mistakes to {0}.",
         ["cli.help"] = """
             Runs a preset of CSV and Excel Toolbox on files, without a window.
 
             csv-toolbox --preset <file or name> --output <file> [options] <file>...
+            csv-toolbox --template <template> --output <file.csv> [options] <file>...
 
             Several files are combined into one table by column name. A name may have * and ?.
 
             Required:
               -p, --preset <file or name>   Preset file (JSON), or the name of a preset saved in the app
               -o, --output <file>           File to write: .csv or .xlsx
+
+            Files for other Business Suite apps (a preset is then not needed):
+              --template <template>         Checks the rows and writes the file that the app imports:
+                                              mileage-tracker-journeys
+                                              stock-counter-products
+                                              price-list-builder-rows
+                                              cashflow-planner-actual-payments
+                                              cashflow-planner-planned-payments
+                                              expense-calculator-expenses
+                                              equipment-checkout-equipment
+                                              equipment-checkout-borrowers
+              --template-language <en or fi>
+                                            Language of the headings and words of the file (default: en)
+              --report <file>               Saves the list of mistakes as CSV, also when there are none
 
             Reading:
               --read-delimiter <delimiter>  comma, semicolon, tab or pipe (default: detected)
@@ -290,13 +404,14 @@ public static class Strings
               --version                     Shows the version
               -h, --help                    Shows this help
 
-            Exit codes: 0 done, 1 a file, the preset or the data was refused and nothing was written,
-            2 wrong options.
+            Exit codes: 0 done, 1 a file, the preset or the data was refused and nothing was written
+            (except the file of --report), 2 wrong options.
 
             Examples:
               csv-toolbox --preset clean-customers.json --output clean.csv --culture fi-FI customers.csv
               csv-toolbox --preset "Monthly report" --output report.xlsx --overwrite sales-*.csv
               csv-toolbox --preset regions.json --output sales.xlsx --split-column Region sales.csv
+              csv-toolbox --template mileage-tracker-journeys --output journeys.csv --report mistakes.csv log.xlsx
             """,
     };
 
@@ -536,6 +651,100 @@ public static class Strings
         ["tooManyFiles"] = "Vienti loisi yli {0} tiedostoa.",
         ["targetExists"] = "Tiedosto on jo olemassa: {0}",
 
+        ["step.suiteTemplate"] = "Business Suiten malli",
+        ["summary.suiteTemplate"] = "{0} · {1}",
+        ["suite.mileage-tracker-journeys"] = "Ajopäiväkirja: matkat",
+        ["suite.stock-counter-products"] = "Inventaariolaskuri: tuotelista",
+        ["suite.price-list-builder-rows"] = "Hinnastotyökalu: hinnaston rivit",
+        ["suite.cashflow-planner-actual-payments"] = "Kassavirtasuunnittelu: toteutuneet maksut",
+        ["suite.cashflow-planner-planned-payments"] = "Kassavirtasuunnittelu: suunnitellut maksut",
+        ["suite.expense-calculator-expenses"] = "Kululaskuri: kulut",
+        ["suite.equipment-checkout-equipment"] = "Lainausrekisteri: välineet",
+        ["suite.equipment-checkout-borrowers"] = "Lainausrekisteri: lainaajat",
+        ["suite.note.mileage-tracker-journeys"] = "Tuonti ei ole Ajopäiväkirjan versiossa 0.1.1 vaan seuraavassa. Sovellus jättää pois asiakkaan ja projektin, joilla ei ole tunnistetta.",
+        ["suite.note.stock-counter-products"] = "Sovellus pyöristää sentteihin hinnat, joissa on yli kaksi desimaalia.",
+        ["suite.note.price-list-builder-rows"] = "Alv-kantojen pitää olla sovelluksen asetuksissa. Tyhjä tarkoittaa oletuskantaa.",
+        ["suite.note.cashflow-planner-actual-payments"] = "Jos suuntaa ei ole, negatiiviset summat ovat menoja ja positiiviset tuloja.",
+        ["suite.note.cashflow-planner-planned-payments"] = "Skenaarion pitää olla sovelluksessa valmiina. Jos suuntaa ei ole, negatiiviset summat ovat menoja ja positiiviset tuloja.",
+        ["suite.note.expense-calculator-expenses"] = "Jos tiedostossa ei ole saraketta tyypille, kirjoita sen arvoksi esimerkiksi ”kiinteä”.",
+        ["suite.note.equipment-checkout-equipment"] = "Rivi, jolla on rekisterissä jo olevan välineen tunnus, päivittää sen. Tiedostosta puuttuvat sarakkeet säilyvät ennallaan, mutta tyhjä solu tyhjentää kentän.",
+        ["suite.note.equipment-checkout-borrowers"] = "Tiedostossa on henkilötietoja: poista se, kun sitä ei enää tarvita. Rivi, jolla on rekisterissä jo olevan lainaajan viite, päivittää hänen tietonsa.",
+        ["template.app"] = "Sovellus ja sisältö",
+        ["template.language"] = "Tiedoston kieli",
+        ["template.numbers"] = "Lähteen luvut",
+        ["template.dates"] = "Lähteen päivät, joissa on kauttaviivoja",
+        ["template.leaveOut"] = "Jätä pois rivit, joissa on virheitä",
+        ["template.columns"] = "Tiedoston sarakkeet",
+        ["template.columnsHint"] = "Valitse, mistä kukin sarake saa arvonsa. Arvoa käytetään tyhjiin soluihin.",
+        ["template.required"] = "tarvitaan",
+        ["template.source"] = "Lähteen sarake: {0}",
+        ["template.value"] = "Arvo tyhjiin soluihin",
+        ["template.valueOf"] = "Arvo tyhjiin soluihin: {0}",
+        ["template.none"] = "(ei käytössä)",
+        ["template.decides"] = "Malli määrää muodon: CSV, merkistönä UTF-8, erotin ja desimaalierotin valitun kielen mukaan ja suojaus kaavoilta.",
+        ["template.check"] = "Tarkistus",
+        ["template.ready"] = "Valmiita rivejä: {0}",
+        ["template.mistakes"] = "Virheellisiä rivejä: {0} (virheitä: {1})",
+        ["template.empty"] = "Pois jääviä tyhjiä rivejä: {0}",
+        ["template.more"] = "Näkyvissä on {0} ensimmäistä virhettä. Tallennetussa luettelossa on enemmän.",
+        ["template.save"] = "Tallenna virheluettelo…",
+        ["template.saved"] = "Virheluettelo tallennettiin tiedostoon {0}.",
+        ["template.reportSource"] = "{0} on yksi avatuista tiedostoista. Valitse toinen nimi.",
+        ["template.reportName"] = "virheet",
+        ["templateNumbers.Auto"] = "Tunnista jokaisesta luvusta",
+        ["templateNumbers.Comma"] = "Desimaalipilkku (1 234,50)",
+        ["templateNumbers.Point"] = "Desimaalipiste (1,234.50)",
+        ["templateDates.Auto"] = "Ei hyväksytä",
+        ["templateDates.DayFirst"] = "Päivä ensin (17/02/2027)",
+        ["templateDates.MonthFirst"] = "Kuukausi ensin (02/17/2027)",
+        ["report.row"] = "Rivi",
+        ["report.column"] = "Sarake",
+        ["report.value"] = "Arvo",
+        ["report.problem"] = "Virhe",
+        ["report.more"] = "{0} virhettä ei mahtunut tähän luetteloon.",
+        ["templateUnknown"] = "Mallia ”{0}” ei ole.",
+        ["templateLanguage"] = "Tiedoston kieli ei voi olla ”{0}”.",
+        ["templateField"] = "Mallissa ei ole saraketta ”{0}”.",
+        ["templateNotLast"] = "Mallin pitää olla viimeinen vaihe, koska se tarkistaa valmiit rivit. Siirrä se loppuun.",
+        ["templateNeedsCsv"] = "Business Suiten sovellukselle menevän tiedoston pitää olla CSV.",
+        ["templateColumnRequired"] = "Valitse sarake tai kirjoita arvo kohtaan ”{0}”.",
+        ["templateColumnOneOf"] = "Valitse sarake ainakin yhteen näistä: {0}.",
+        ["templateRefused"] = "Virheellisiä rivejä: {0}/{1}. Korjaa ne tai valitse, että ne jätetään pois.",
+        ["templateNoRows"] = "Yksikään rivi ei ole valmis vietäväksi.",
+        ["templateLeftOut"] = "{0} riviä jätetään pois virheiden takia.",
+        ["templateManyRows"] = "Rivejä on {0}, mutta sovellus ottaa yhdestä tiedostosta enintään {1}. Jaa vienti tiedostoihin, joissa on enintään {1} riviä.",
+        ["templateTooManyRows"] = "{0}: yhdessä tiedostossa voi olla enintään {1} riviä. Jaa vienti pienempiin tiedostoihin.",
+        ["templateFileTooLarge"] = "{0}: tiedosto voi olla enintään {1} Mt. Jaa vienti pienempiin tiedostoihin.",
+        ["templateUnused"] = "Sarakkeet, joita ei käytetä: {0}",
+        ["templateApostrophe"] = "{0}: sovellus ei poista heittomerkkiä, joka suojaa {1} solua kaavana suorittamiselta. Tarkista solut tuonnin jälkeen.",
+        ["templateProblem"] = "Rivi {0}, {1}: {2}",
+        ["templateProblemValue"] = "Rivi {0}, {1} ”{2}”: {3}",
+        ["templateRequired"] = "Arvo puuttuu.",
+        ["templateTooLong"] = "Pidempi kuin {0} merkkiä.",
+        ["templateControl"] = "Tekstissä on ohjausmerkkejä.",
+        ["templateDate"] = "Ei ole päivä, kuten 2027-02-17 tai 17.2.2027.",
+        ["templateDateOrder"] = "Päivä ja kuukausi voivat olla kummin päin tahansa. Valitse järjestys mallin asetuksista.",
+        ["templateNumber"] = "Ei ole luku, tai sen erottimet ovat väärissä kohdissa.",
+        ["templateNumberTwoWays"] = "Tämä voi tarkoittaa kahta eri lukua. Valitse desimaalierotin mallin asetuksista.",
+        ["templateWhole"] = "Pitää olla kokonaisluku.",
+        ["templateDecimals"] = "Enintään {0} desimaalia.",
+        ["templateFraction"] = "Kirjoita prosentti muodossa 25,5, ei 0,255.",
+        ["templateRange"] = "Pitää olla väliltä {0}–{1}.",
+        ["templateWord"] = "Pitää olla jokin näistä: {0}.",
+        ["templateCodes"] = "Enintään {0} koodia, joissa on enintään {1} merkkiä.",
+        ["templateScientific"] = "Taulukkolaskenta on muuttanut koodin luvuksi ja hukannut numeroita. Korjaa se lähteeseen tekstinä.",
+        ["templateSourceId"] = "Ei ole tunniste, kuten project-management/project:5.",
+        ["templateAssetTag"] = "Vain kirjaimet, numerot, välilyönnit ja merkit - _ . / # käyvät.",
+        ["templateEmail"] = "Ei ole sähköpostiosoite.",
+        ["templateDuplicate"] = "Sama kuin rivillä {0}.",
+        ["templateAmountSign"] = "Kun suunta on annettu, summa ei voi olla negatiivinen.",
+        ["templateUntil"] = "Aiempi kuin ensimmäinen päivä.",
+        ["templateBothReadings"] = "Mittarista tarvitaan molemmat lukemat tai ei kumpaakaan.",
+        ["templateOdometerEnd"] = "Pienempi kuin lukema alussa.",
+        ["templateDistance"] = "Tarvitaan matkan pituus tai mittarin molemmat lukemat.",
+        ["templateCompensation"] = "Matkan pituus kertaa korvaustaso on {0}.",
+        ["templatePrivate"] = "Yksityisellä matkalla ei ole korvausta, asiakasta eikä projektia.",
+
         ["cli.seeHelp"] = "Katso csv-toolbox --help --lang fi.",
         ["cli.unknownOption"] = "Tuntematon valitsin: {0}",
         ["cli.valueMissing"] = "Valitsin {0} tarvitsee arvon.",
@@ -543,7 +752,7 @@ public static class Strings
         ["cli.unknownCulture"] = "Tuntematon kulttuuri: {0}. Käytä esimerkiksi arvoa fi-FI tai en-US.",
         ["cli.splitTwice"] = "Käytä vain toista valitsimista --split-rows ja --split-column, kerran.",
         ["cli.filesRequired"] = "Anna ainakin yksi CSV- tai Excel-tiedosto.",
-        ["cli.presetRequired"] = "Anna esiasetus valitsimella --preset.",
+        ["cli.presetRequired"] = "Anna esiasetus valitsimella --preset tai Business Suiten malli valitsimella --template.",
         ["cli.outputRequired"] = "Anna kirjoitettava tiedosto valitsimella --output.",
         ["cli.outputFormat"] = "Tulostiedoston pitää olla .csv tai .xlsx: {0}",
         ["cli.presetMissing"] = "Esiasetustiedostoa ei löydy, eikä kansiossa {0} ole tämän nimistä esiasetusta.",
@@ -552,6 +761,11 @@ public static class Strings
         ["cli.tooManySources"] = "Enintään {0} tiedostoa voi yhdistää.",
         ["cli.sourceTarget"] = "Tämä on yksi luettavista tiedostoista, eikä sitä koskaan korvata. Valitse toinen tulostiedosto.",
         ["cli.targetExists"] = "Tiedosto on jo olemassa. Mitään ei kirjoitettu. Korvaa se valitsimella --overwrite.",
+        ["cli.templateLanguageAlone"] = "--template-language tarvitsee valitsimen --template.",
+        ["cli.templateDecides"] = "Malli määrää erottimen, merkistön ja rivinvaihdot. Jätä pois --delimiter, --encoding ja --line-ending.",
+        ["cli.reportNeedsTemplate"] = "--report tarvitsee mallin: anna --template tai esiasetus, jossa malli on.",
+        ["cli.moreMistakes"] = "Vielä {0} virhettä. Tallenna kaikki valitsimella --report.",
+        ["cli.reportSaved"] = "Virheluettelo tallennettiin tiedostoon {0}.",
         ["cli.help"] = """
             Ajaa CSV- ja Excel-työkalujen esiasetuksen tiedostoille ilman ikkunaa.
 
@@ -563,6 +777,20 @@ public static class Strings
               -p, --preset <tiedosto tai nimi>  Esiasetustiedosto (JSON) tai sovellukseen tallennetun
                                                 esiasetuksen nimi
               -o, --output <tiedosto>           Kirjoitettava tiedosto: .csv tai .xlsx
+
+            Tiedostot muille Business Suiten sovelluksille (esiasetusta ei silloin tarvita):
+              --template <malli>                Tarkistaa rivit ja kirjoittaa tiedoston, jonka sovellus tuo:
+                                                  mileage-tracker-journeys
+                                                  stock-counter-products
+                                                  price-list-builder-rows
+                                                  cashflow-planner-actual-payments
+                                                  cashflow-planner-planned-payments
+                                                  expense-calculator-expenses
+                                                  equipment-checkout-equipment
+                                                  equipment-checkout-borrowers
+              --template-language <en tai fi>   Tiedoston otsikoiden ja sanojen kieli (oletus: en)
+              --report <tiedosto>               Tallentaa virheluettelon CSV-tiedostoon, myös kun
+                                                virheitä ei ole
 
             Lukeminen:
               --read-delimiter <erotin>         comma, semicolon, tab tai pipe (oletus: tunnistetaan)
@@ -588,13 +816,14 @@ public static class Strings
               --version                         Näyttää version
               -h, --help                        Näyttää tämän ohjeen
 
-            Paluukoodit: 0 valmis, 1 tiedosto, esiasetus tai data ei kelvannut eikä mitään kirjoitettu,
-            2 väärät valitsimet.
+            Paluukoodit: 0 valmis, 1 tiedosto, esiasetus tai data ei kelvannut eikä mitään kirjoitettu
+            (paitsi valitsimen --report tiedosto), 2 väärät valitsimet.
 
             Esimerkkejä:
               csv-toolbox --preset clean-customers.json --output siistit.csv --culture fi-FI customers.csv
               csv-toolbox --preset "Kuukausiraportti" --output raportti.xlsx --overwrite myynti-*.csv
               csv-toolbox --preset alueet.json --output myynti.xlsx --split-column Alue myynti.csv
+              csv-toolbox --template mileage-tracker-journeys --template-language fi --output matkat.csv ajot.xlsx
             """,
     };
 }

@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Business Suite templates: a step that makes an import file for another app. There are eight: journeys for Mileage
+  Tracker, a product list for Stock Counter, rows for Price List Builder, actual and planned payments for Cashflow
+  Planner, expenses for Expense Calculator, and equipment and borrowers for Equipment Checkout. Columns are found by
+  their Finnish and English names or chosen by hand, and dates, numbers, codes and words are written the way the app
+  reads them.
+- Every row is checked against the limits of the app before anything is written. The mistakes are shown with the row,
+  the column and the value, and can be saved to a file. Rows with mistakes are left out only when you choose so.
+- `csv-toolbox` has the options `--template`, `--template-language` and `--report`. `--preset` is no longer needed when a
+  template is given. A preset may also have a template, and then version 0.2.0 and older cannot open it.
+- The columns and limits of each template, and how it was tested with the app, are in `docs/suite-templates.md`. Examples
+  are in `samples/suite-templates`.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

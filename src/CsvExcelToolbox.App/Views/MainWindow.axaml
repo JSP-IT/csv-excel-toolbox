@@ -146,6 +146,71 @@
         <Button Content="{l:T sort.addKey}" Command="{Binding AddKeyCommand}" />
       </StackPanel>
     </DataTemplate>
+
+    <!-- The import format of another Business Suite app. -->
+    <DataTemplate DataType="vm:SuiteTemplateStepViewModel">
+      <StackPanel Spacing="10">
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T template.app}" />
+          <ComboBox x:Name="TemplateBox" ItemsSource="{x:Static vm:Choices.SuiteTemplates}" SelectedItem="{Binding Template}"
+                    DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T template.app}" />
+        </StackPanel>
+        <TextBlock Classes="muted" Text="{Binding Note}" />
+        <Border Classes="card" IsVisible="{Binding HasReport}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="label" Text="{l:T template.check}" />
+            <TextBlock Text="{Binding ReportText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <ScrollViewer MaxHeight="170" IsVisible="{Binding HasProblems}">
+              <ItemsControl x:Name="TemplateProblems" ItemsSource="{Binding Problems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="x:String">
+                    <TextBlock Classes="error" Text="{Binding}" Margin="0,0,0,4" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <Button Content="{l:T template.save}" IsVisible="{Binding HasProblems}"
+                    Command="{Binding #Root.((vm:MainViewModel)DataContext).SaveMistakesCommand}" CommandParameter="{Binding}" />
+          </StackPanel>
+        </Border>
+        <CheckBox IsChecked="{Binding LeaveOut}" Content="{l:T template.leaveOut}" />
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T template.language}" />
+          <ComboBox ItemsSource="{x:Static vm:Choices.Languages}" SelectedItem="{Binding FileLanguage}"
+                    DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T template.language}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T template.numbers}" />
+          <ComboBox ItemsSource="{x:Static vm:Choices.TemplateNumbers}" SelectedItem="{Binding Numbers}"
+                    DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T template.numbers}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="label" Text="{l:T template.dates}" />
+          <ComboBox ItemsSource="{x:Static vm:Choices.TemplateDates}" SelectedItem="{Binding Dates}"
+                    DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T template.dates}" />
+        </StackPanel>
+        <TextBlock Classes="label" Text="{l:T template.columns}" />
+        <TextBlock Classes="muted" Text="{l:T template.columnsHint}" />
+        <ItemsControl x:Name="TemplateFields" ItemsSource="{Binding Fields}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="vm:TemplateFieldViewModel">
+              <StackPanel Margin="0,0,0,8" Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" />
+                  <TextBlock Classes="muted" IsVisible="{Binding IsRequired}" Text="{l:T template.required}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="3*,6,2*">
+                  <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Source}" DisplayMemberBinding="{Binding Label, DataType=vm:SourceOption}"
+                            HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding SourceName}" />
+                  <TextBox Grid.Column="2" Text="{Binding Value}" PlaceholderText="{l:T template.value}" AutomationProperties.Name="{Binding ValueName}"
+                           ToolTip.Tip="{l:T template.value}" />
+                </Grid>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
   </Window.DataTemplates>
 
   <Panel>
@@ -346,12 +411,13 @@
             <Border Classes="panel">
               <StackPanel Spacing="10">
                 <TextBlock Classes="h2" Text="{l:T export.title}" />
-                <StackPanel>
+                <TextBlock Classes="muted" Text="{l:T template.decides}" IsVisible="{Binding HasTemplate}" />
+                <StackPanel IsVisible="{Binding !HasTemplate}">
                   <TextBlock Classes="label" Text="{l:T export.format}" />
                   <ComboBox x:Name="FormatBox" ItemsSource="{x:Static vm:Choices.Formats}" SelectedItem="{Binding Format}"
                             DisplayMemberBinding="{ReflectionBinding Label}" HorizontalAlignment="Stretch" />
                 </StackPanel>
-                <StackPanel Spacing="10" IsVisible="{Binding IsCsvFormat}">
+                <StackPanel Spacing="10" IsVisible="{Binding ShowsCsvSettings}">
                   <StackPanel>
                     <TextBlock Classes="label" Text="{l:T export.delimiter}" />
                     <ComboBox ItemsSource="{x:Static vm:Choices.Delimiters}" SelectedItem="{Binding CsvDelimiter}"
@@ -370,7 +436,7 @@
                   <CheckBox IsChecked="{Binding ProtectFormulas}" Content="{l:T export.protect}" />
                   <TextBlock Classes="muted" Text="{l:T export.protectHint}" />
                 </StackPanel>
-                <StackPanel Spacing="10" IsVisible="{Binding !IsCsvFormat}">
+                <StackPanel Spacing="10" IsVisible="{Binding ShowsXlsxSettings}">
                   <StackPanel>
                     <TextBlock Classes="label" Text="{l:T export.sheetName}" />
                     <TextBox Text="{Binding SheetName}" MaxLength="31" />

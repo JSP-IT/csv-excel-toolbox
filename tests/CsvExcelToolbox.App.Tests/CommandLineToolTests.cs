@@ -3,6 +3,7 @@ using CsvExcelToolbox.App.ViewModels;
 using CsvExcelToolbox.Cli;
 using CsvExcelToolbox.Core.Export;
 using CsvExcelToolbox.Core.Presets;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Transforms;
 
 namespace CsvExcelToolbox.App.Tests;
@@ -187,6 +188,9 @@ public sealed class CommandLineToolTests
     [InlineData("The option --encoding cannot be “ascii”", "--encoding", "ascii")]
     [InlineData("The option --lang cannot be “sv”", "--lang", "sv")]
     [InlineData("Unknown culture: xx-QQ", "--culture", "xx-QQ")]
+    [InlineData("The option --template cannot be “payroll”", "--template", "payroll")]
+    [InlineData("The option --template-language cannot be “sv”", "--template-language", "sv")]
+    [InlineData("--template-language needs --template", "-p", "p.json", "--template-language", "fi", "-o", "o.csv", "a.csv")]
     [InlineData("Rows per file must be", "--split-rows", "0")]
     [InlineData("Use only one of", "--split-rows", "5", "--split-column", "City")]
     public void Wrong_arguments_give_exit_code_2(string message, params string[] args)
@@ -197,6 +201,83 @@ public sealed class CommandLineToolTests
         Assert.Empty(output);
         Assert.StartsWith(message, error, StringComparison.Ordinal);
         Assert.Contains("--help", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(Templates))]
+    public void The_examples_of_the_templates_are_what_the_tool_writes(string template, string language)
+    {
+        using var folder = new TempFolder();
+        var examples = Path.Combine(Samples, "suite-templates", template);
+        var target = folder.File("out.csv");
+        var (code, _, error) = Run(folder, "--template", template, "--template-language", language, "--culture", "fi-FI", "-o", target, Path.Combine(examples, "source.csv"));
+        Assert.True(code == 0, error);
+        // The files that the apps have accepted. A change here means a new version of the template: see docs/suite-templates.md.
+        var version = SuiteTemplates.Find(template)!.Version;
+        Assert.Equal(File.ReadAllText(Path.Combine(examples, $"v{version}-{language}.csv")), File.ReadAllText(target));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(examples, $"v{version}-{language}.csv")), File.ReadAllBytes(target));
+    }
+
+    public static TheoryData<string, string> Templates => [.. SuiteTemplates.All.SelectMany(t => new TheoryDataRow<string, string>[] { (t.Id, "en"), (t.Id, "fi") })];
+
+    [Fact]
+    public async Task A_template_gives_the_same_file_as_the_application()
+    {
+        using var folder = new TempFolder();
+        var source = Path.Combine(Samples, "suite-templates", "mileage-tracker-journeys", "source.csv");
+        var preset = WritePreset(folder, "journeys", new TrimStep(), new SuiteTemplateStep { Template = "mileage-tracker-journeys", Language = "fi" });
+        await ExportInApp(folder, [source], preset, folder.File("app.csv"));
+
+        Assert.Equal(0, Run(folder, "-p", preset, "-o", folder.File("tool.csv"), source).Code);
+        Assert.Equal(await File.ReadAllBytesAsync(folder.File("app.csv")), await File.ReadAllBytesAsync(folder.File("tool.csv")));
+    }
+
+    [Fact]
+    public void Mistakes_found_by_a_template_are_told_and_saved_and_nothing_is_written()
+    {
+        using var folder = new TempFolder();
+        var source = Path.Combine(Samples, "suite-templates", "journeys-with-mistakes.csv");
+        var target = folder.File("out.csv");
+        var report = folder.File("mistakes.csv");
+        string[] args = ["--template", "mileage-tracker-journeys", "--report", report, "-o", target, source];
+
+        var (code, output, error) = Run(folder, args);
+
+        Assert.Equal(1, code);
+        Assert.Empty(output);
+        Assert.Contains("Row 4, Date “2026-11-31”: ", error, StringComparison.Ordinal);
+        Assert.Contains("Row 6, Purpose: A value is needed.", error, StringComparison.Ordinal);
+        Assert.Contains("mistakes.csv", error, StringComparison.Ordinal);
+        Assert.False(File.Exists(target));
+        Assert.StartsWith("Row,Column,Value,Mistake\r\n4,Date,2026-11-31,", File.ReadAllText(report), StringComparison.Ordinal);
+
+        // The list is not replaced without asking, and it never replaces the file being read.
+        File.WriteAllText(report, "keep me");
+        Assert.Contains("--overwrite", Run(folder, args).Error, StringComparison.Ordinal);
+        Assert.Equal("keep me", File.ReadAllText(report));
+        var copy = folder.Write("copy.csv", File.ReadAllText(source));
+        Assert.Equal(1, Run(folder, "--template", "mileage-tracker-journeys", "--report", copy, "-o", target, "--overwrite", copy).Code);
+        Assert.Equal(File.ReadAllText(source), File.ReadAllText(copy));
+        Assert.Equal(1, Run(folder, "--template", "mileage-tracker-journeys", "--report", target, "-o", target, source).Code);
+        Assert.False(File.Exists(target));
+    }
+
+    [Fact]
+    public void A_template_is_not_combined_with_settings_that_it_decides()
+    {
+        using var folder = new TempFolder();
+        var file = folder.Write("a.csv", "Name\nCoffee\n");
+        string[] args = ["--template", "stock-counter-products", "-o", folder.File("out.csv"), file];
+
+        var (code, _, error) = Run(folder, ["--delimiter", "tab", .. args]);
+        Assert.Equal(1, code);
+        Assert.Contains("--delimiter", error, StringComparison.Ordinal);
+        Assert.Equal(1, Run(folder, "--template", "stock-counter-products", "-o", folder.File("out.xlsx"), file).Code);
+        Assert.Equal(1, Run(folder, "-p", WritePreset(folder, "trim", new TrimStep()), "--report", folder.File("r.csv"), "-o", folder.File("out.csv"), file).Code);
+        Assert.Equal(["a.csv", "trim.json"], Directory.GetFiles(folder.Path).Select(Path.GetFileName).Order());
+
+        Assert.Equal(0, Run(folder, args).Code);
+        Assert.Equal("Name\r\nCoffee\r\n", File.ReadAllText(folder.File("out.csv")));
     }
 
     [Fact]

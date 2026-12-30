@@ -35,6 +35,8 @@ public sealed class Texts
     private object FormatArg(object arg) => arg switch
     {
         int or long => string.Format(Culture, "{0:N0}", arg),
+        decimal number => number.ToString("#,0.############", Culture),
+        UserMessage message => Format(message),
         _ => arg,
     };
 }

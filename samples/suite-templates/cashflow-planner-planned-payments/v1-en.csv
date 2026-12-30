@@ -1,0 +1,5 @@
+﻿Name,Direction,Amount,Date,Repeat,Every,Until,Occurrences,Weekend,Category,Notes
+Verstaan vuokra,payment,2150.00,2026-10-01,monthly,1,,,,Vuokra ja toimitilat,
+Palkat,payment,14600.00,2026-10-15,monthly,1,2027-12-31,,previous weekday,Palkat,
+Vakuutus,payment,480.00,2027-01-02,quarterly,1,,4,next weekday,Vakuutukset,'=tarkista summa
+Julkisivuprojekti,income,18000.00,2027-04-15,once,,,,none,Myynti,1. erä

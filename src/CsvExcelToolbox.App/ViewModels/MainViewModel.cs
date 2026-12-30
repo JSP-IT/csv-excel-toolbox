@@ -9,6 +9,7 @@ using CsvExcelToolbox.Core;
 using CsvExcelToolbox.Core.Data;
 using CsvExcelToolbox.Core.Export;
 using CsvExcelToolbox.Core.Formats;
+using CsvExcelToolbox.Core.Localization;
 using CsvExcelToolbox.Core.Presets;
 using CsvExcelToolbox.Core.Transforms;
 
@@ -54,6 +55,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 Steps[i].Number = i + 1;
             }
             OnPropertyChanged(nameof(HasSteps));
+            UpdateTemplate();
             ScheduleRefresh();
         };
         Loc.Instance.LanguageChanged += (_, _) => UpdateTexts();
@@ -130,10 +132,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // Export settings.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCsvFormat))]
+    [NotifyPropertyChangedFor(nameof(IsCsvFormat), nameof(ShowsCsvSettings), nameof(ShowsXlsxSettings))]
     public partial Choice<OutputFormat> Format { get; set; } = Choices.Formats[0];
 
     public bool IsCsvFormat => Format.Value == OutputFormat.Csv;
+
+    /// <summary>A Business Suite template makes the file, and decides how it is written.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsCsvSettings), nameof(ShowsXlsxSettings))]
+    public partial bool HasTemplate { get; set; }
+
+    public bool ShowsCsvSettings => IsCsvFormat && !HasTemplate;
+
+    public bool ShowsXlsxSettings => !IsCsvFormat && !HasTemplate;
 
     [ObservableProperty]
     public partial Choice<char> CsvDelimiter { get; set; } = Choices.Delimiters[0];
@@ -250,14 +261,28 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void AddStep(string kind)
     {
+        var template = Steps.OfType<SuiteTemplateStepViewModel>().LastOrDefault();
+        if (template is not null && kind == template.Kind)
+        {
+            // A file is for one app at a time: the template is changed in the step that is there already.
+            SelectedStep = template;
+            return;
+        }
         var step = StepViewModel.Create(kind);
         Attach(step);
-        Steps.Add(step);
+        // A template stays last, because it checks the finished rows.
+        Steps.Insert(template is null ? Steps.Count : Steps.IndexOf(template), step);
         SelectedStep = step;
     }
 
+    private void UpdateTemplate() => HasTemplate = Steps.Any(s => s is SuiteTemplateStepViewModel { Enabled: true });
+
     /// <summary>The step gets its columns when the preview is rebuilt, which the change of the list starts.</summary>
-    private void Attach(StepViewModel step) => step.Changed += (_, _) => ScheduleRefresh();
+    private void Attach(StepViewModel step) => step.Changed += (_, _) =>
+    {
+        UpdateTemplate();
+        ScheduleRefresh();
+    };
 
     [RelayCommand]
     private void RemoveStep(StepViewModel step)
@@ -458,6 +483,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
             var outcome = outcomes.FirstOrDefault(o => o.Index == i);
             step.Error = outcome?.Error is { } error ? Loc.Instance.Format(error) : null;
+            if (step is SuiteTemplateStepViewModel template)
+            {
+                template.Report = outcome?.Report;
+            }
             step.Warnings = outcome is { Warnings.Count: > 0 } ? string.Join("\n", outcome.Warnings.Select(Loc.Instance.Format)) : null;
             if (outcome is not null)
             {
@@ -503,7 +532,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     // Export.
     public ExportOptions CreateExportOptions(string target) => new()
     {
-        Format = Format.Value,
+        Format = ExportFormat,
         TargetPath = target,
         Csv = new CsvWriteSettings { Delimiter = CsvDelimiter.Value, Encoding = CsvEncoding.Value, ProtectFormulas = ProtectFormulas, NewLine = LineEnding.Value },
         Xlsx = new XlsxWriteSettings { SheetName = XlsxTableWriter.SheetName(SheetName), NumbersAsNumbers = NumbersAsNumbers },
@@ -511,6 +540,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RowsPerFile = (int)Math.Clamp(RowsPerFile ?? 100_000, 1, int.MaxValue),
         SplitColumn = SplitColumn ?? string.Empty,
     };
+
+    private OutputFormat ExportFormat => HasTemplate ? OutputFormat.Csv : Format.Value;
 
     [RelayCommand(CanExecute = nameof(CanExport))]
     private async Task Export()
@@ -520,7 +551,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
         var stem = Sources.Count == 1 ? System.IO.Path.GetFileNameWithoutExtension(Sources[0].Path) : "merged";
-        var target = await _dialogs.PickExportTargetAsync(stem + "_" + Loc.Instance["export.suffix"], Format.Value);
+        var target = await _dialogs.PickExportTargetAsync(stem + "_" + Loc.Instance["export.suffix"], ExportFormat);
         if (target is null)
         {
             return;
@@ -593,6 +624,41 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             IsBusy = false;
             _export?.Dispose();
             _export = null;
+        }
+    }
+
+    /// <summary>Saves the mistakes that a template found, for the person who corrects them.</summary>
+    [RelayCommand]
+    private async Task SaveMistakes(SuiteTemplateStepViewModel step)
+    {
+        if (step.Report is not { } report)
+        {
+            return;
+        }
+        var target = await _dialogs.PickExportTargetAsync(System.IO.Path.GetFileNameWithoutExtension(Sources[0].Path) + "_" + Loc.Instance["template.reportName"], OutputFormat.Csv);
+        if (target is null)
+        {
+            return;
+        }
+        var name = System.IO.Path.GetFileName(target);
+        if (Sources.Any(s => PreparedExport.SamePath(s.Path, target)))
+        {
+            Status = Loc.Instance.Format("template.reportSource", name);
+            return;
+        }
+        var exists = File.Exists(target);
+        if (exists && !await _dialogs.ConfirmAsync(Loc.Instance["confirm.replace.title"], Loc.Instance.Format("confirm.replace", 1, name), Loc.Instance["confirm.replace.button"], danger: false))
+        {
+            return;
+        }
+        try
+        {
+            report.Save(target, new Texts(Loc.Instance.Language), exists);
+            Status = Loc.Instance.Format("template.saved", name);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Status = Loc.Instance.Format("error.fileWrite", e.Message);
         }
     }
 

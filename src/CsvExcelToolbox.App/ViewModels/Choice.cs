@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CsvExcelToolbox.App.Localization;
 using CsvExcelToolbox.Core.Export;
+using CsvExcelToolbox.Core.Suite;
 using CsvExcelToolbox.Core.Text;
 using CsvExcelToolbox.Core.Transforms;
 
@@ -53,6 +54,14 @@ public static class Choices
         Enum.GetValues<FilterOperator>().Select(o => new Choice<FilterOperator>(o, "operator." + o)).ToArray();
 
     public static IReadOnlyList<Choice<SortMode>> SortModes { get; } = Enum.GetValues<SortMode>().Select(m => new Choice<SortMode>(m, "sortMode." + m)).ToArray();
+
+    public static IReadOnlyList<Choice<string>> SuiteTemplates { get; } = Core.Suite.SuiteTemplates.All.Select(t => new Choice<string>(t.Id, t.Title.Key)).ToArray();
+
+    public static IReadOnlyList<Choice<TemplateNumbers>> TemplateNumbers { get; } =
+        Enum.GetValues<TemplateNumbers>().Select(n => new Choice<TemplateNumbers>(n, "templateNumbers." + n)).ToArray();
+
+    public static IReadOnlyList<Choice<TemplateDates>> TemplateDates { get; } =
+        Enum.GetValues<TemplateDates>().Select(d => new Choice<TemplateDates>(d, "templateDates." + d)).ToArray();
 
     public static IReadOnlyList<Choice<string>> Themes { get; } = [new("system", "theme.system"), new("light", "theme.light"), new("dark", "theme.dark")];
 

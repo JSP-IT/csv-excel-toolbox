@@ -1,0 +1,5 @@
+﻿Date,Vehicle,Plate,From,To,Purpose,Type,Distance km,Odometer start,Odometer end,Rate EUR/km,Compensation EUR,Notes,Customer,Customer ID,Project code,Project,Project ID
+2026-11-02,Pakettiauto,ABC-123,Toimisto,"Asunto Oy Koivurinne, Oulu",Kerhohuoneen remontti,business,41.5,48372,48413,0.55,22.83,,Asunto Oy Koivurinne,customer-management/customer:12,P-2026-005,Kerhohuoneen remontti,project-management/project:5
+2026-11-03,Pakettiauto,ABC-123,Toimisto,Rautakauppa,"Tarvikkeiden haku; ovet ja ""listat""",business,12.3,,,,,'=sovittu puhelimessa,,,,,
+2026-11-04,Pakettiauto,ABC-123,Toimisto,Koti,,private,8,,,,,,,,,,
+2026-11-05,Pakettiauto,ABC-123,Koti,Varasto,Tavaran siirto,business,,48500,48523,,,Mittarin mukaan,,,,,

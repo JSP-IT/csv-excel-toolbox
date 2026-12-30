@@ -1,0 +1,5 @@
+﻿Nimi;Suunta;Summa;Päivä;Toisto;Välein;Päättyy;Kertoja;Viikonloppu;Kategoria;Muistiinpanot
+Verstaan vuokra;meno;2150,00;2026-10-01;kuukausittain;1;;;;Vuokra ja toimitilat;
+Palkat;meno;14600,00;2026-10-15;kuukausittain;1;2027-12-31;;edellinen arkipäivä;Palkat;
+Vakuutus;meno;480,00;2027-01-02;neljännesvuosittain;1;;4;seuraava arkipäivä;Vakuutukset;'=tarkista summa
+Julkisivuprojekti;tulo;18000,00;2027-04-15;kerran;;;;ei siirtoa;Myynti;1. erä
