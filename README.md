@@ -21,7 +21,7 @@ file is never replaced without asking. No accounts, cloud services or telemetry.
 
 ![Cleaning a customer list: four steps, the result table and the export settings](docs/screenshots/clean-customers.png)
 
-> **Status: v0.2.0.** Adds a command-line tool that runs saved presets without a window. See the [changelog](CHANGELOG.md).
+> **Status: v0.3.0.** Templates that make import files for six other apps. See the [changelog](CHANGELOG.md).
 
 ## Contents
 
@@ -103,14 +103,14 @@ it against `SHA256SUMS`. The packages include the .NET runtime; nothing else nee
 
 | System | Package | How to start |
 |---|---|---|
-| Windows 10 and 11 (x64) | `csv-excel-toolbox-v0.2.0-win-x64.zip` | Extract the folder and run `CsvExcelToolbox.exe` |
-| macOS 14 or later, Apple Silicon | `csv-excel-toolbox-v0.2.0-osx-arm64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
-| macOS 14 or later, Intel | `csv-excel-toolbox-v0.2.0-osx-x64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
-| Linux x64 | `csv-excel-toolbox-v0.2.0-linux-x64.tar.gz` | `tar -xzf csv-excel-toolbox-v0.2.0-linux-x64.tar.gz` and run `CsvExcelToolbox` in the folder |
+| Windows 10 and 11 (x64) | `csv-excel-toolbox-v0.3.0-win-x64.zip` | Extract the folder and run `CsvExcelToolbox.exe` |
+| macOS 14 or later, Apple Silicon | `csv-excel-toolbox-v0.3.0-osx-arm64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
+| macOS 14 or later, Intel | `csv-excel-toolbox-v0.3.0-osx-x64.zip` | Extract and move *CSV and Excel Toolbox* to Applications |
+| Linux x64 | `csv-excel-toolbox-v0.3.0-linux-x64.tar.gz` | `tar -xzf csv-excel-toolbox-v0.3.0-linux-x64.tar.gz` and run `CsvExcelToolbox` in the folder |
 
 You can also open files directly: `CsvExcelToolbox sales.csv prices.xlsx`.
 
-The packages are not code-signed by a certificate in v0.2.0:
+The packages are not code-signed by a certificate in v0.3.0:
 
 - **Windows** SmartScreen may warn about an unknown publisher: choose *More info → Run anyway*.
 - **macOS** blocks apps from unidentified developers on first launch. Try to open the app once, then choose
@@ -156,11 +156,11 @@ app's own limits. You import the file in the app yourself. The toolbox connects 
 
 | App | Template | The files were accepted by |
 |---|---|---|
-| Mileage Tracker | Journeys, with their customers and projects | The app's own import, version after 0.1.1 |
-| Stock Counter | Product list | The app's import code, version after 0.2.1 |
-| Price List Builder | Rows of a price list | The app's import code, version after 0.8.0 |
-| Cashflow Planner | Actual payments; planned payments | The app's import code, version after 0.6.0 |
-| Expense Calculator | Expenses | The app's import code, version after 0.1.1 |
+| Mileage Tracker | Journeys, with their customers and projects | The app's own import, version 0.2.0 or later |
+| Stock Counter | Product list | The app's import code, version 0.3.0 or later |
+| Price List Builder | Rows of a price list | The app's import code, version 0.9.0 or later |
+| Cashflow Planner | Actual payments; planned payments | The app's import code, version 0.7.0 or later |
+| Expense Calculator | Expenses | The app's import code, version 0.2.0 or later |
 | Equipment Checkout | Equipment; borrowers | The import page of version 0.6.0 |
 
 1. Open your file and choose *Add a step → Business Suite template*, then the app.
